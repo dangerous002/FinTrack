@@ -1,7 +1,7 @@
 ﻿namespace FinTrack.Application.Abstractions;
 
 /// <summary>Одна операция с данными. Все изменения сохраняются вместе в одной транзакции.</summary>
-public interface IUnitOfWork
+public interface IUnitOfWork : IDisposable
 {
     IAccountRepository Accounts { get; }
     ICategoryRepository Categories { get; }
