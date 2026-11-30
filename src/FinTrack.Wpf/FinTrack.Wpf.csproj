@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FinTrack.Application\Fintrack.Application.csproj" />
+    <ProjectReference Include="..\FinTrack.Infrastructure\Fintrack.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
