@@ -260,15 +260,15 @@ WPF-проект — одно главное окно с боковой нави
 - [x] Создать решение и 5 проектов, выставить ссылки по правилу зависимостей
 - [x] Подключить пакеты: EF Core SQLite, CommunityToolkit.Mvvm, DI, LiveCharts2, xUnit, coverlet
 - [x] Завести в Domain 8 сущностей и 7 перечислений (без логики)
-- [ ] Зафиксировать три решения: деньги в SQLite, IMessenger в Application, IUnitOfWorkFactory
-- [ ] Черновики диаграммы классов и ER в Mermaid в `docs/`
+- [x] Зафиксировать три решения: деньги в SQLite, IMessenger в Application, IUnitOfWorkFactory
+- [x] Черновики диаграммы классов и ER в Mermaid в `docs/`
 
 **Антон**
 
 - [x] `.gitignore`, `.editorconfig`, `Directory.Build.props` (Nullable, ImplicitUsings, предупреждения как ошибки)
 - [x] CI в GitHub Actions: `dotnet build` и `dotnet test`
-- [ ] Проект тестов с первым тестом и папками `Fakes/`, `TestData/`
-- [ ] Дизайн: палитра, шрифты, макеты «Главная», «Операции», «Счета»
+- [x] Проект тестов с первым тестом и папками `Fakes/`, `TestData/`
+- [x] Дизайн: палитра, шрифты, макеты «Главная», «Операции», «Счета»
 
 **Вместе**
 
