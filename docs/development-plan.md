@@ -282,22 +282,22 @@ WPF-проект — одно главное окно с боковой нави
 
 **Артём**
 
-- [ ] Infrastructure: `FinTrackDbContext`, 8 конфигураций, миграция `InitialCreate`
-- [ ] `EfRepository<T>`, `EfUnitOfWork`, `EfUnitOfWorkFactory`, `DatabasePathProvider`, `SystemClock`
-- [ ] `DbInitializer` и `DefaultCategories`
-- [ ] Application: `Abstractions/` (репозитории, `IClock`, UnitOfWork), `AddApplication`, `AddInfrastructure`
+- [x] Infrastructure: `FinTrackDbContext`, 8 конфигураций, миграция `InitialCreate`
+- [x] `EfRepository<T>`, `EfUnitOfWork`, `EfUnitOfWorkFactory`, `DatabasePathProvider`, `SystemClock`
+- [x] `DbInitializer` и `DefaultCategories`
+- [x] Application: `Abstractions/` (репозитории, `IClock`, UnitOfWork), `AddApplication`, `AddInfrastructure`
 
 **Антон**
 
-- [ ] Стили: `Colors`, `Typography`, `Controls`, `Cards`
-- [ ] `MainWindow` с боковой панелью и страницами-заглушками
-- [ ] Контролы `WidgetCard`, `KpiTile`, `TrendIndicator`; базовые конвертеры
-- [ ] В тестах: `InMemoryRepository<T>`, `FakeClock`, `FakeUnitOfWork`
+- [x] Стили: `Colors`, `Typography`, `Controls`, `Cards`
+- [x] `MainWindow` с боковой панелью и страницами-заглушками
+- [x] Контролы `WidgetCard`, `KpiTile`, `TrendIndicator`; базовые конвертеры
+- [x] В тестах: `InMemoryRepository<T>`, `FakeClock`, `FakeUnitOfWork`
 
 **Вместе**
 
-- [ ] `ViewModelBase`, `PageViewModelBase`, `MainViewModel`, `INavigationService` + `DataTemplates.xaml`
-- [ ] `App.xaml.cs` с DI, `GlobalExceptionHandler`
+- [x] `ViewModelBase`, `PageViewModelBase`, `MainViewModel`, `INavigationService` + `DataTemplates.xaml`
+- [x] `App.xaml.cs` с DI, `GlobalExceptionHandler`
 
 Готово, когда: база создаётся сама, меню работает, `MainViewModelTests` зёлёный.
 
