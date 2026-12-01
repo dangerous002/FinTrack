@@ -1,0 +1,21 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Светлая тема. Значения из docs/design.md -->
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F4F6F9"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SidebarBrush" Color="#EEF1F6"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#E1E5EC"/>
+    <SolidColorBrush x:Key="InputBorderBrush" Color="#8A94A6"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1B2330"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#44505F"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#5F6A7D"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#2F5FD0"/>
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#E3EBFB"/>
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="IncomeBrush" Color="#1B7F4B"/>
+    <SolidColorBrush x:Key="ExpenseBrush" Color="#B3261E"/>
+    <SolidColorBrush x:Key="TrendBrush" Color="#C25A00"/>
+    <SolidColorBrush x:Key="ProgressTrackBrush" Color="#E7EAF0"/>
+
+</ResourceDictionary>
