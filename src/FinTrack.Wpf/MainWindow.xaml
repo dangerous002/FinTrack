@@ -7,6 +7,12 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
     <Grid>
-
+        <StackPanel Margin="24" Background="{DynamicResource AppBackgroundBrush}">
+            
+            <TextBlock Style="{StaticResource ScreenTitleStyle}" Text="Заголовок экрана"/>
+            <TextBlock Style="{StaticResource KpiValueStyle}" Text="1 250 000,00 ₽"/>
+            <TextBlock Style="{StaticResource CaptionStyle}" Text="Мелкая подпись"/>
+            
+        </StackPanel>
     </Grid>
 </Window>
