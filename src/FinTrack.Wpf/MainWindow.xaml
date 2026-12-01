@@ -7,12 +7,26 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
     <Grid>
+
         <StackPanel Margin="24" Background="{DynamicResource AppBackgroundBrush}">
-            
-            <TextBlock Style="{StaticResource ScreenTitleStyle}" Text="Заголовок экрана"/>
-            <TextBlock Style="{StaticResource KpiValueStyle}" Text="1 250 000,00 ₽"/>
-            <TextBlock Style="{StaticResource CaptionStyle}" Text="Мелкая подпись"/>
-            
+            <Border Style="{StaticResource CardStyle}" Width="320" HorizontalAlignment="Left">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource KpiLabelStyle}" Text="Чистый капитал"/>
+                    <TextBlock Style="{StaticResource KpiValueStyle}"
+                       Text="{Binding Source=1250000, Converter={StaticResource MoneyConverter}}"/>
+                </StackPanel>
+            </Border>
+            <Button Style="{StaticResource PrimaryButtonStyle}" Content="+ Операция"
+            Width="140" HorizontalAlignment="Left" Margin="0,16,0,0"/>
+            <TextBox Style="{StaticResource InputTextBoxStyle}" Width="240" HorizontalAlignment="Left" Margin="0,16,0,0"/>
+            <Border Style="{StaticResource SegmentedPanelStyle}" HorizontalAlignment="Left" Margin="0,16,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource SegmentButtonStyle}" GroupName="p" Content="Месяц" IsChecked="True"/>
+                    <RadioButton Style="{StaticResource SegmentButtonStyle}" GroupName="p" Content="Квартал"/>
+                    <RadioButton Style="{StaticResource SegmentButtonStyle}" GroupName="p" Content="Год"/>
+                </StackPanel>
+            </Border>
         </StackPanel>
+
     </Grid>
 </Window>
