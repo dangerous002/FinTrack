@@ -1,0 +1,15 @@
+﻿<UserControl x:Class="FinTrack.Wpf.Controls.TrendIndicator"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Orientation="Horizontal">
+        <TextBlock x:Name="ArrowText"
+                   Margin="0,0,4,0"
+                   VerticalAlignment="Center"
+                   FontWeight="SemiBold"
+                   Style="{DynamicResource CaptionStyle}"/>
+        <TextBlock x:Name="ValueText"
+                   VerticalAlignment="Center"
+                   FontWeight="SemiBold"
+                   Style="{DynamicResource CaptionStyle}"/>
+    </StackPanel>
+</UserControl>
