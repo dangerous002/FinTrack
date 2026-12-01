@@ -1,0 +1,27 @@
+﻿using FinTrack.Wpf.Services;
+using FinTrack.Wpf.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FinTrack.Wpf;
+
+public static class PresentationServiceExtensions
+{
+    public static IServiceCollection AddPresentation(this IServiceCollection services)
+    {
+        services.AddSingleton<INavigationService, NavigationService>();
+        services.AddSingleton<MainViewModel>();
+        services.AddSingleton<MainWindow>();
+
+        services.AddTransient<DashboardViewModel>();
+        services.AddTransient<AccountsViewModel>();
+        services.AddTransient<TransactionsViewModel>();
+        services.AddTransient<CategoriesViewModel>();
+        services.AddTransient<InvestmentsViewModel>();
+        services.AddTransient<GoalsViewModel>();
+        services.AddTransient<AnalyticsViewModel>();
+        services.AddTransient<AssetsViewModel>();
+        services.AddTransient<SettingsViewModel>();
+
+        return services;
+    }
+}

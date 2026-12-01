@@ -11,6 +11,7 @@
                 <ResourceDictionary Source="Resources/Cards.xaml"/>
                 <ResourceDictionary Source="Resources/Controls.xaml"/>
                 <ResourceDictionary Source="Resources/Widgets.xaml"/>
+                <ResourceDictionary Source="Resources/DataTemplates.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
