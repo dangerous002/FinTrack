@@ -19,11 +19,13 @@ public partial class App : System.Windows.Application
             var services = new ServiceCollection();
             services.AddApplication();
             services.AddInfrastructure();
+            services.AddPresentation();
             _services = services.BuildServiceProvider();
 
             await _services.GetRequiredService<DbInitializer>().InitializeAsync();
 
-            new MainWindow().Show();
+            var mainWindow = _services.GetRequiredService<MainWindow>();
+            mainWindow.Show();
         }
         catch (Exception ex)
         {

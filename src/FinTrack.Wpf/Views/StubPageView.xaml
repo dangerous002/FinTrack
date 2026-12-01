@@ -1,0 +1,19 @@
+﻿<UserControl x:Class="FinTrack.Wpf.Views.StubPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{DynamicResource HeaderBarStyle}">
+            <TextBlock Style="{DynamicResource ScreenTitleStyle}" Text="{Binding Title}"/>
+        </Border>
+
+        <TextBlock Grid.Row="1"
+                   Margin="24"
+                   Style="{DynamicResource CaptionStyle}"
+                   Text="Раздел в разработке"/>
+    </Grid>
+</UserControl>
