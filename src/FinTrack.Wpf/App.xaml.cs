@@ -1,8 +1,9 @@
-﻿using System.Windows;
-using FinTrack.Application;
+﻿using FinTrack.Application;
 using FinTrack.Infrastructure;
 using FinTrack.Infrastructure.Seed;
+using FinTrack.Wpf.Services;
 using Microsoft.Extensions.DependencyInjection;
+using System.Windows;
 
 namespace FinTrack.Wpf;
 
@@ -13,6 +14,9 @@ public partial class App : System.Windows.Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        var exceptionHandler = new GlobalExceptionHandler(message => MessageBox.Show(message, "FinTrack", MessageBoxButton.OK, MessageBoxImage.Error));
+        exceptionHandler.Attach(Dispatcher);
 
         try
         {
