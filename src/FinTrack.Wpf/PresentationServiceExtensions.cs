@@ -9,6 +9,7 @@ public static class PresentationServiceExtensions
     public static IServiceCollection AddPresentation(this IServiceCollection services)
     {
         services.AddSingleton<INavigationService, NavigationService>();
+        services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
 

@@ -15,9 +15,6 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
-        var exceptionHandler = new GlobalExceptionHandler(message => MessageBox.Show(message, "FinTrack", MessageBoxButton.OK, MessageBoxImage.Error));
-        exceptionHandler.Attach(Dispatcher);
-
         try
         {
             var services = new ServiceCollection();
@@ -25,6 +22,9 @@ public partial class App : System.Windows.Application
             services.AddInfrastructure();
             services.AddPresentation();
             _services = services.BuildServiceProvider();
+
+            var dialogs = _services.GetRequiredService<IDialogService>();
+            new GlobalExceptionHandler(dialogs.ShowError).Attach(Dispatcher);
 
             await _services.GetRequiredService<DbInitializer>().InitializeAsync();
 
