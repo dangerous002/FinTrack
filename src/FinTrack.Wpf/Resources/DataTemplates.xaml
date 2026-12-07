@@ -7,4 +7,12 @@
         <views:StubPageView/>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type vm:AccountsViewModel}">
+        <views:AccountsView/>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:AccountEditViewModel}">
+        <views:AccountEditView/>
+    </DataTemplate>
+
 </ResourceDictionary>
