@@ -25,8 +25,4 @@
     <ProjectReference Include="..\..\src\FinTrack.Wpf\FinTrack.Wpf.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Application\" />
-  </ItemGroup>
-
 </Project>
