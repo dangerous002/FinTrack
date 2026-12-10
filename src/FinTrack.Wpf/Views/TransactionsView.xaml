@@ -1,0 +1,270 @@
+﻿<UserControl x:Class="FinTrack.Wpf.Views.TransactionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FinTrack.Wpf.Controls"
+             xmlns:views="clr-namespace:FinTrack.Wpf.Views">
+    <UserControl.Resources>
+
+        <!-- Заголовок колонки «Сумма» прижат вправо -->
+        <Style x:Key="AmountHeaderStyle"
+               TargetType="DataGridColumnHeader"
+               BasedOn="{StaticResource DataGridColumnHeaderStyle}">
+            <Setter Property="HorizontalContentAlignment" Value="Right"/>
+        </Style>
+
+        <!-- Цвет суммы: доход, расход, у перевода нейтральный -->
+        <Style x:Key="AmountTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStyle}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsIncome}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource IncomeBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsExpense}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource ExpenseBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Стрелка рядом с суммой: знак не единственный признак типа (docs/design.md) -->
+        <Style x:Key="AmountArrowStyle" TargetType="TextBlock" BasedOn="{StaticResource AmountTextStyle}">
+            <Setter Property="Text" Value="&#x21C4;"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsIncome}" Value="True">
+                    <Setter Property="Text" Value="&#x25B2;"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsExpense}" Value="True">
+                    <Setter Property="Text" Value="&#x25BC;"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Шапка -->
+        <Border Grid.Row="0" Style="{StaticResource HeaderBarStyle}">
+            <Grid>
+                <TextBlock VerticalAlignment="Center"
+                           Style="{StaticResource ScreenTitleStyle}"
+                           Text="{Binding Title}"/>
+                <Button HorizontalAlignment="Right"
+                        Command="{Binding AddCommand}"
+                        Content="+ Операция"
+                        Style="{StaticResource PrimaryButtonStyle}"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Фильтры -->
+            <Border Grid.Row="0" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <WrapPanel Margin="0,0,90,0">
+                        <StackPanel Width="220" Margin="0,0,16,0">
+                            <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Поиск по комментарию"/>
+                            <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                     Text="{Binding Filter.Text, UpdateSourceTrigger=PropertyChanged, Delay=400}"/>
+                        </StackPanel>
+
+                        <StackPanel Width="140" Margin="0,0,16,0">
+                            <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="С даты"/>
+                            <DatePicker SelectedDate="{Binding Filter.From}" Style="{StaticResource DatePickerStyle}"/>
+                        </StackPanel>
+
+                        <StackPanel Width="140" Margin="0,0,16,0">
+                            <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="По дату"/>
+                            <DatePicker SelectedDate="{Binding Filter.To}" Style="{StaticResource DatePickerStyle}"/>
+                        </StackPanel>
+
+                        <StackPanel Width="180" Margin="0,0,16,0">
+                            <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Счёт"/>
+                            <ComboBox DisplayMemberPath="Name"
+                                      ItemsSource="{Binding Filter.AccountOptions}"
+                                      SelectedItem="{Binding Filter.SelectedAccountOption}"
+                                      Style="{StaticResource ComboBoxStyle}"/>
+                        </StackPanel>
+
+                        <StackPanel Width="200" Margin="0,0,16,0">
+                            <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Категория"/>
+                            <ComboBox DisplayMemberPath="Name"
+                                      ItemsSource="{Binding Filter.CategoryOptions}"
+                                      SelectedItem="{Binding Filter.SelectedCategoryOption}"
+                                      Style="{StaticResource ComboBoxStyle}"/>
+                        </StackPanel>
+
+                        <StackPanel Width="140">
+                            <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Тип"/>
+                            <ComboBox DisplayMemberPath="Name"
+                                      ItemsSource="{Binding Filter.TypeOptions}"
+                                      SelectedItem="{Binding Filter.SelectedTypeOption}"
+                                      Style="{StaticResource ComboBoxStyle}"/>
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <Button HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom"
+                            Command="{Binding ResetFilterCommand}"
+                            Content="Сбросить"
+                            Style="{StaticResource LinkButtonStyle}"/>
+                </Grid>
+            </Border>
+
+            <!-- Найдено и итоги -->
+            <Grid Grid.Row="1" Margin="0,16,0,12">
+                <TextBlock VerticalAlignment="Center"
+                           Style="{StaticResource BodyStyle}"
+                           Text="{Binding FoundCount, StringFormat='Найдено операций: {0}'}"/>
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <TextBlock Foreground="{DynamicResource TextSecondaryBrush}"
+                               Style="{StaticResource BodyStyle}"
+                               Text="Доходы "/>
+                    <TextBlock Margin="0,0,20,0"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource IncomeBrush}"
+                               Style="{StaticResource BodyStyle}"
+                               Text="{Binding TotalIncome, Converter={StaticResource MoneyConverter}}"/>
+                    <TextBlock Foreground="{DynamicResource TextSecondaryBrush}"
+                               Style="{StaticResource BodyStyle}"
+                               Text="Расходы "/>
+                    <TextBlock FontWeight="SemiBold"
+                               Foreground="{DynamicResource ExpenseBrush}"
+                               Style="{StaticResource BodyStyle}"
+                               Text="{Binding TotalExpense, Converter={StaticResource MoneyConverter}}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Таблица -->
+            <Border Grid.Row="2" Padding="0" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <DataGrid ItemsSource="{Binding Items}" Style="{StaticResource DataGridStyle}">
+                        <DataGrid.Columns>
+
+                            <DataGridTextColumn Width="110"
+                                                Binding="{Binding Transaction.Date, StringFormat='{}{0:dd.MM.yyyy}'}"
+                                                Header="Дата"/>
+
+                            <DataGridTemplateColumn Width="1.3*" Header="Категория">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <controls:CategoryBadge Color="{Binding Transaction.CategoryColor}"
+                                                                    Text="{Binding Transaction.CategoryName}">
+                                                <controls:CategoryBadge.Style>
+                                                    <Style TargetType="controls:CategoryBadge">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsTransfer}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </controls:CategoryBadge.Style>
+                                            </controls:CategoryBadge>
+
+                                            <TextBlock Text="Перевод">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource BodyStyle}">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsTransfer}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Width="1.2*"
+                                                Binding="{Binding AccountText}"
+                                                Header="Счёт"/>
+
+                            <DataGridTextColumn Width="1.5*"
+                                                Binding="{Binding Transaction.Note}"
+                                                Header="Комментарий">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <DataGridTemplateColumn Width="200"
+                                                    Header="Сумма"
+                                                    HeaderStyle="{StaticResource AmountHeaderStyle}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                            <TextBlock Margin="0,0,8,0"
+                                                       FontSize="10"
+                                                       Style="{StaticResource AmountArrowStyle}"/>
+                                            <TextBlock Style="{StaticResource AmountTextStyle}">
+                                                <TextBlock.Text>
+                                                    <MultiBinding Converter="{StaticResource TransactionAmountConverter}">
+                                                        <Binding Path="Transaction.Amount"/>
+                                                        <Binding Path="Transaction.Type"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button AutomationProperties.Name="Изменить операцию"
+                                                    Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType={x:Type views:TransactionsView}}}"
+                                                    CommandParameter="{Binding Transaction}"
+                                                    Content="&#xE70F;"
+                                                    Style="{StaticResource IconButtonStyle}"/>
+                                            <Button Margin="4,0,0,0"
+                                                    AutomationProperties.Name="Удалить операцию"
+                                                    Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType={x:Type views:TransactionsView}}}"
+                                                    CommandParameter="{Binding Transaction}"
+                                                    Content="&#xE74D;"
+                                                    Style="{StaticResource IconButtonStyle}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Пустой результат -->
+                    <TextBlock HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Text="Операций по выбранным условиям нет.">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource BodyStyle}">
+                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding FoundCount}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
