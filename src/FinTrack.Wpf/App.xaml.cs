@@ -4,6 +4,7 @@ using FinTrack.Infrastructure.Seed;
 using FinTrack.Wpf.Services;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
+using System.Windows.Markup;
 
 namespace FinTrack.Wpf;
 
@@ -13,6 +14,10 @@ public partial class App : System.Windows.Application
 
     protected override async void OnStartup(StartupEventArgs e)
     {
+        FrameworkElement.LanguageProperty.OverrideMetadata(
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage("ru-RU")));
+
         base.OnStartup(e);
 
         try

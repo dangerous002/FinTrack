@@ -4,6 +4,8 @@
 
     <conv:MoneyConverter x:Key="MoneyConverter"/>
     <conv:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+    <conv:TransactionAmountConverter x:Key="TransactionAmountConverter"/>
     <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+
 
 </ResourceDictionary>
