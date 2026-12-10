@@ -20,4 +20,7 @@ public class Transaction : Entity
     public Category? Category { get; set; }
 
     public string? Note { get; set; }
+
+    /// <summary>Проверяет правила, видимые по самой операции (правила 1 и 4 ТЗ).</summary>
+    public void EnsureValid() => throw new NotImplementedException();
 }
