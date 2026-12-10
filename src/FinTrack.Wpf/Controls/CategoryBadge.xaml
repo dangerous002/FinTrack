@@ -1,0 +1,17 @@
+﻿<UserControl x:Class="FinTrack.Wpf.Controls.CategoryBadge"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root">
+    <StackPanel Orientation="Horizontal">
+        <!-- Строку "#RRGGBB" WPF сам превращает в кисть (BrushConverter) -->
+        <Ellipse Width="12"
+                 Height="12"
+                 VerticalAlignment="Center"
+                 Fill="{Binding Color, ElementName=Root}"/>
+        <TextBlock Margin="8,0,0,0"
+                   VerticalAlignment="Center"
+                   Style="{StaticResource BodyStyle}"
+                   Text="{Binding Text, ElementName=Root}"
+                   TextTrimming="CharacterEllipsis"/>
+    </StackPanel>
+</UserControl>
