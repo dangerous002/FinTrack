@@ -59,6 +59,29 @@ public class AccountServiceTests
     }
 
     [Fact]
+    public async Task GetBalancesAsync_TransferFromArchivedAccount_StillIncreasesActiveAccount()
+    {
+        AddAccount(1, "Активный");
+        AddAccount(2, "Старый", archived: true);
+        AddTransaction(1, TransactionType.Transfer, 300m, accountId: 2, targetAccountId: 1);
+
+        var balances = await _service.GetBalancesAsync(includeArchived: false);
+
+        Assert.Equal(300m, Assert.Single(balances).Balance);
+    }
+
+    [Fact]
+    public async Task GetBalancesAsync_TransferToSameAccount_DoesNotChangeBalance()
+    {
+        AddAccount(1, initialBalance: 500m);
+        AddTransaction(1, TransactionType.Transfer, 100m, accountId: 1, targetAccountId: 1);
+
+        var balances = await _service.GetBalancesAsync(includeArchived: false);
+
+        Assert.Equal(500m, Assert.Single(balances).Balance);
+    }
+
+    [Fact]
     public async Task CreateAsync_ValidDebitAccount_AddsAccountAndSendsMessage()
     {
         var received = 0;
