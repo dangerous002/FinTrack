@@ -11,29 +11,42 @@ namespace FinTrack.Application.Services;
 
 public sealed class AccountService(IUnitOfWorkFactory unitOfWorkFactory, IMessenger messenger) : IAccountService
 {
-    public async Task<IReadOnlyList<AccountBalanceDto>> GetBalancesAsync(
-        bool includeArchived,
-        CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<AccountBalanceDto>> GetBalancesAsync(bool includeArchived, CancellationToken cancellationToken = default)
     {
         using var unitOfWork = unitOfWorkFactory.Create();
         var accounts = await unitOfWork.Accounts.ListAsync(cancellationToken);
 
-        var result = new List<AccountBalanceDto>();
-        foreach (var account in accounts
-                     .Where(a => includeArchived || !a.IsArchived)
-                     .OrderBy(a => a.Type)
-                     .ThenBy(a => a.Name))
+        // Одна выборка операций на все счета (раньше было по запросу на каждый счёт).
+        var transactions = await unitOfWork.Transactions.ListAsync(cancellationToken);
+
+        // Раскладываем операции по счетам, которых они касаются.
+        // Перевод касается двух счетов: откуда и куда.
+        var byAccount = new Dictionary<int, List<Transaction>>();
+        foreach (var transaction in transactions)
         {
-            var transactions = await unitOfWork.Transactions.ListByAccountAsync(account.Id, cancellationToken);
-            result.Add(ToDto(account, BalanceCalculator.Calculate(account, transactions)));
+            AddTo(byAccount, transaction.AccountId, transaction);
+
+            if (transaction.Type == TransactionType.Transfer
+                && transaction.TargetAccountId is { } target
+                && target != transaction.AccountId)
+            {
+                AddTo(byAccount, target, transaction);
+            }
         }
 
-        return result;
+        return accounts
+            .Where(a => includeArchived || !a.IsArchived)
+            .OrderBy(a => a.Type)
+            .ThenBy(a => a.Name)
+            .Select(account =>
+            {
+                var own = byAccount.TryGetValue(account.Id, out var list) ? list : [];
+                return ToDto(account, BalanceCalculator.Calculate(account, own));
+            })
+            .ToList();
     }
 
-    public async Task<AccountBalanceDto> CreateAsync(
-        CreateAccountRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<AccountBalanceDto> CreateAsync(CreateAccountRequest request, CancellationToken cancellationToken = default)
     {
         Validate(request.Name, request.Type, request.InterestRate, request.TermMonths);
 
@@ -56,9 +69,7 @@ public sealed class AccountService(IUnitOfWorkFactory unitOfWorkFactory, IMessen
         return ToDto(account, account.InitialBalance);
     }
 
-    public async Task UpdateAsync(
-        UpdateAccountRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task UpdateAsync(UpdateAccountRequest request, CancellationToken cancellationToken = default)
     {
         using (var unitOfWork = unitOfWorkFactory.Create())
         {
@@ -134,6 +145,17 @@ public sealed class AccountService(IUnitOfWorkFactory unitOfWorkFactory, IMessen
 
         if (termMonths is <= 0)
             throw new BusinessRuleException("Срок вклада должен быть больше нуля.");
+    }
+
+    private static void AddTo(Dictionary<int, List<Transaction>> byAccount, int accountId, Transaction transaction)
+    {
+        if (!byAccount.TryGetValue(accountId, out var list))
+        {
+            list = [];
+            byAccount[accountId] = list;
+        }
+
+        list.Add(transaction);
     }
 
     private static AccountBalanceDto ToDto(Account account, decimal balance) => new(
