@@ -1,5 +1,4 @@
-﻿using Fintrack.Application.Dto;
-using FinTrack.Application.Dto;
+﻿using FinTrack.Application.Dto;
 using FinTrack.Domain.Enums;
 
 namespace FinTrack.Wpf.ViewModels;

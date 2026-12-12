@@ -1,8 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\FinTrack.Application\Fintrack.Application.csproj" />
-    <ProjectReference Include="..\FinTrack.Domain\Fintrack.Domain.csproj" />
+    <ProjectReference Include="..\FinTrack.Application\FinTrack.Application.csproj" />
+    <ProjectReference Include="..\FinTrack.Domain\FinTrack.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

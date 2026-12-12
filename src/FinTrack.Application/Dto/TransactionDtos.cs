@@ -1,6 +1,6 @@
 ﻿using FinTrack.Domain.Enums;
 
-namespace Fintrack.Application.Dto;
+namespace FinTrack.Application.Dto;
 
 /// <summary>Операция для показа в списке: названия счетов и категории уже подставлены.</summary>
 public sealed record TransactionDto(

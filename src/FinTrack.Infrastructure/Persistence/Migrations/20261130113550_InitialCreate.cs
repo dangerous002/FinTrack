@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Fintrack.Infrastructure.Persistence.Migrations;
+namespace FinTrack.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
 public partial class _20261130113550_InitialCreate : Migration

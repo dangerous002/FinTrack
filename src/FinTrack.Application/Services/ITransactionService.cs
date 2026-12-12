@@ -1,5 +1,4 @@
-﻿using Fintrack.Application.Dto;
-using FinTrack.Application.Dto;
+﻿using FinTrack.Application.Dto;
 
 namespace FinTrack.Application.Services;
 

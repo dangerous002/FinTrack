@@ -1,5 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
-using Fintrack.Application.Dto;
+using FinTrack.Application.Dto;
 using FinTrack.Application.Services;
 using FinTrack.Domain.Entities;
 using FinTrack.Domain.Enums;

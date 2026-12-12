@@ -20,8 +20,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\FinTrack.Domain\Fintrack.Domain.csproj" />
-    <ProjectReference Include="..\..\src\FinTrack.Application\Fintrack.Application.csproj" />
+    <ProjectReference Include="..\..\src\FinTrack.Domain\FinTrack.Domain.csproj" />
+    <ProjectReference Include="..\..\src\FinTrack.Application\FinTrack.Application.csproj" />
     <ProjectReference Include="..\..\src\FinTrack.Wpf\FinTrack.Wpf.csproj" />
   </ItemGroup>
 

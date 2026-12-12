@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Fintrack.Infrastructure.Persistence.Migrations;
+namespace FinTrack.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(FinTrackDbContext))]
 [Migration("20261130113550_InitialCreate")]
