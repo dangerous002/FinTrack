@@ -23,4 +23,12 @@
         <views:CategoryEditView/>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type vm:TransactionsViewModel}">
+        <views:TransactionsView/>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:TransactionEditViewModel}">
+        <views:TransactionEditView/>
+    </DataTemplate>
+
 </ResourceDictionary>

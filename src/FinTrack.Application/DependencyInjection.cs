@@ -11,6 +11,7 @@ public static class DependencyInjection
         services.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
         services.AddTransient<IAccountService, AccountService>();
         services.AddTransient<ICategoryService, CategoryService>();
+        services.AddTransient<ITransactionService, TransactionService>();
 
         // Сервисы (AccountService и др.) регистрируются здесь по мере появления.
         return services;

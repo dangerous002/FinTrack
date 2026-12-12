@@ -1,7 +1,6 @@
 ﻿namespace FinTrack.Wpf.ViewModels;
 
 public sealed class DashboardViewModel() : PageViewModelBase("Главная") { }
-public sealed class TransactionsViewModel() : PageViewModelBase("Операции") { }
 public sealed class InvestmentsViewModel() : PageViewModelBase("Инвестиции") { }
 public sealed class GoalsViewModel() : PageViewModelBase("Цели") { }
 public sealed class AnalyticsViewModel() : PageViewModelBase("Аналитика") { }
