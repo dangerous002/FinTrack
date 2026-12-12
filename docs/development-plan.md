@@ -307,21 +307,21 @@ WPF-проект — одно главное окно с боковой нави
 
 **Артём**
 
-- [ ] `AccountService` (CRUD, архив, правила 3 и 8), `BalanceCalculator` (правило 5)
-- [ ] `CategoryService` (подкатегории, правила 2 и 8)
-- [ ] `TransactionService` (правила 1–4), `TransactionRepository.QueryAsync(filter)`
-- [ ] DTO и сообщения `AccountsChanged`, `CategoriesChanged`, `TransactionsChanged`
+- [x] `AccountService` (CRUD, архив, правила 3 и 8), `BalanceCalculator` (правило 5)
+- [x] `CategoryService` (подкатегории, правила 2 и 8)
+- [x] `TransactionService` (правила 1–4), `TransactionRepository.QueryAsync(filter)`
+- [x] DTO и сообщения `AccountsChanged`, `CategoriesChanged`, `TransactionsChanged`
 
 **Антон**
 
-- [ ] Тесты правил 1–5 и 8 — до реализации сервисов
-- [ ] `AccountsView`, `CategoriesView`, `TransactionsView`, `DialogWindow` и формы редактирования
-- [ ] `CategoryBadge`, конвертеры денег, дат и перечислений
+- [x] Тесты правил 1–5 и 8 — до реализации сервисов
+- [x] `AccountsView`, `CategoriesView`, `TransactionsView`, `DialogWindow` и формы редактирования
+- [x] `CategoryBadge`, конвертеры денег, дат и перечислений
 
 **Вместе**
 
-- [ ] ViewModel: `AccountsViewModel`, `CategoriesViewModel`, `TransactionsViewModel` (+ фильтр и элемент), все `...EditViewModel` этой недели
-- [ ] `IDialogService` и `DialogService`
+- [x] ViewModel: `AccountsViewModel`, `CategoriesViewModel`, `TransactionsViewModel` (+ фильтр и элемент), все `...EditViewModel` этой недели
+- [x] `IDialogService` и `DialogService`
 
 Готово, когда: операции добавляются и фильтруются, остатки счетов верны, правила 1–5 и 8 покрыты тестами.
 
