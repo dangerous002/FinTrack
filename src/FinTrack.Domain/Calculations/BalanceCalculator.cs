@@ -35,5 +35,5 @@ public static class BalanceCalculator
 
     /// <summary>Остаток на конец дня <paramref name="asOf"/>: учитываются операции не позже этой даты.</summary>
     public static decimal Calculate(Account account, IEnumerable<Transaction> transactions, DateOnly asOf)
-        => throw new NotImplementedException();
+        => Calculate(account, transactions.Where(t => t.Date <= asOf));
 }
