@@ -1,14 +1,30 @@
 ﻿using FinTrack.Application.Abstractions;
 using FinTrack.Application.Dto;
+using FinTrack.Domain.Calculations;
 using FinTrack.Domain.ValueObjects;
 
 namespace FinTrack.Application.Services;
 
 public sealed class NetWorthService(IUnitOfWorkFactory unitOfWorkFactory) : INetWorthService
 {
-    // Заглушка: параметр понадобится в реализации (коммит 5).
     private readonly IUnitOfWorkFactory _unitOfWorkFactory = unitOfWorkFactory;
 
-    public Task<NetWorthDto> GetNetWorthAsync(Period period, DateOnly today, CancellationToken cancellationToken = default)
-        => throw new NotImplementedException();
+    public async Task<NetWorthDto> GetNetWorthAsync(Period period, DateOnly today, CancellationToken cancellationToken = default)
+    {
+        using var unitOfWork = _unitOfWorkFactory.Create();
+
+        var accounts = (await unitOfWork.Accounts.ListAsync(cancellationToken)).Where(a => !a.IsArchived).ToList();
+        var transactions = await unitOfWork.Transactions.ListAsync(cancellationToken);
+
+        // Не дальше «сегодня»: для текущего периода конец ещё в будущем.
+        var currentDate = Min(period.End, today);
+        var previousDate = Min(period.Previous().End, today);
+
+        var value = accounts.Sum(a => BalanceCalculator.Calculate(a, transactions, currentDate));
+        var previousValue = accounts.Sum(a => BalanceCalculator.Calculate(a, transactions, previousDate));
+
+        return new NetWorthDto(value, value - previousValue, TrendCalculator.PercentChange(previousValue, value));
+    }
+
+    private static DateOnly Min(DateOnly a, DateOnly b) => a <= b ? a : b;
 }
