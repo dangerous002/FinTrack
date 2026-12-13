@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
-using Microsoft.Extensions.DependencyInjection;
+using FinTrack.Application.Demo;
 using FinTrack.Application.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FinTrack.Application;
 
@@ -14,6 +15,7 @@ public static class DependencyInjection
         services.AddTransient<ITransactionService, TransactionService>();
         services.AddTransient<IAnalyticsService, AnalyticsService>();
         services.AddTransient<INetWorthService, NetWorthService>();
+        services.AddTransient<DemoDataSeeder>();
 
         // Сервисы (AccountService и др.) регистрируются здесь по мере появления.
         return services;

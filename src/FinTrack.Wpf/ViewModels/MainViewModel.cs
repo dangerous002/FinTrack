@@ -8,8 +8,9 @@ public sealed class MainViewModel : ViewModelBase
 {
     private readonly INavigationService _navigation;
 
-    public MainViewModel(INavigationService navigation)
+    public MainViewModel(INavigationService navigation, DemoDataViewModel demo)
     {
+        Demo = demo;
         _navigation = navigation;
 
         Items =
@@ -34,6 +35,8 @@ public sealed class MainViewModel : ViewModelBase
         _navigation.Navigated += OnNavigated;
         _navigation.NavigateTo(Items[0].PageType);
     }
+
+    public DemoDataViewModel Demo { get; }
 
     public IReadOnlyList<NavigationItem> Items { get; }
 
