@@ -1,9 +1,9 @@
 ﻿using System.Globalization;
 using FinTrack.Application.Dto;
 using FinTrack.Domain.Calculations;
+using FinTrack.Wpf.Formatting;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
-using LiveChartsCore.SkiaSharpView.Painting;
 using SkiaSharp;
 
 namespace FinTrack.Wpf.Charts;
@@ -11,9 +11,6 @@ namespace FinTrack.Wpf.Charts;
 /// <summary>Превращает DTO аналитики в серии и оси LiveCharts.</summary>
 public static class ChartFactory
 {
-    // Свои подписи вместо культуры: сокращения месяцев в ru-RU зависят от версии ICU/.NET.
-    private static readonly string[] MonthLabels = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
-
     private static readonly CultureInfo Russian = new("ru-RU");
 
     public static ISeries[] CreateExpenseDonut(ExpenseBreakdownDto breakdown)
@@ -23,7 +20,9 @@ public static class ChartFactory
                 Name = category.Name,
                 Values = new[] { (double)category.Amount },
                 Fill = ChartTheme.Fill(SKColor.Parse(category.Color)),
-                InnerRadius = ChartTheme.DonutInnerRadius
+                InnerRadius = ChartTheme.DonutInnerRadius,
+                MaxRadialColumnWidth = ChartTheme.DonutRingWidth,
+                HoverPushout = 0
             })
             .ToArray();
 
@@ -69,7 +68,7 @@ public static class ChartFactory
 
         var xAxis = new Axis
         {
-            Labels = totals.Select(t => MonthLabels[t.Month.Month - 1]).ToArray(),
+            Labels = totals.Select(t => TextFormats.ShortMonthName(t.Month.Month)).ToArray(),
             LabelsPaint = ChartTheme.Fill(ChartTheme.Text)
         };
 
