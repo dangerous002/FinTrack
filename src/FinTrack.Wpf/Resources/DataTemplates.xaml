@@ -31,4 +31,8 @@
         <views:TransactionEditView/>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+        <views:DashboardView/>
+    </DataTemplate>
+
 </ResourceDictionary>

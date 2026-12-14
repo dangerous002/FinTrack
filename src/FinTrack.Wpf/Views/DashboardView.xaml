@@ -1,0 +1,303 @@
+﻿<UserControl x:Class="FinTrack.Wpf.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FinTrack.Wpf.Controls"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF">
+    <UserControl.Resources>
+        <!-- «Нет данных»: показывается, когда у виджета HasData = false -->
+        <Style x:Key="NoDataMessageStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionStyle}">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Text" Value="Нет данных за период"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasData}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- То же для списков: HasItems = false -->
+        <Style x:Key="NoItemsMessageStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionStyle}">
+            <Setter Property="Margin" Value="0,12,0,0"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasItems}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Сумма операции: цвет по типу -->
+        <Style x:Key="TransactionAmountStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStyle}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Type}" Value="Income">
+                    <Setter Property="Foreground" Value="{DynamicResource IncomeBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Type}" Value="Expense">
+                    <Setter Property="Foreground" Value="{DynamicResource ExpenseBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Шапка: заголовок, период, «+ Операция» -->
+        <Border Grid.Row="0" Style="{StaticResource HeaderBarStyle}">
+            <Grid>
+                <TextBlock VerticalAlignment="Center"
+                           Style="{StaticResource ScreenTitleStyle}"
+                           Text="{Binding Title}"/>
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <controls:PeriodSelector VerticalAlignment="Center" DataContext="{Binding Period}"/>
+                    <Button Margin="20,0,0,0"
+                            Command="{Binding AddTransactionCommand}"
+                            Content="+ Операция"
+                            Style="{StaticResource PrimaryButtonStyle}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Grid Margin="24,24,8,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="300"/>
+                    <RowDefinition Height="320"/>
+                    <RowDefinition Height="130"/>
+                </Grid.RowDefinitions>
+
+                <!-- Чистый капитал -->
+                <Border Grid.Row="0" Grid.Column="0"
+                        Margin="0,0,16,16"
+                        DataContext="{Binding NetWorth}"
+                        Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource KpiLabelStyle}" Text="Чистый капитал"/>
+                        <TextBlock Margin="0,8,0,0"
+                                   Style="{StaticResource KpiValueStyle}"
+                                   Text="{Binding Value, Converter={StaticResource MoneyConverter}}"/>
+                        <controls:TrendIndicator Margin="0,10,0,0"
+                                                 Change="{Binding ChangePercent}"
+                                                 Text="{Binding TrendText}"/>
+                        <TextBlock Margin="0,6,0,0"
+                                   Style="{StaticResource CaptionStyle}"
+                                   Text="{Binding ChangeAmountText}"/>
+                        <TextBlock Margin="0,16,0,0"
+                                   Style="{StaticResource CaptionStyle}"
+                                   TextWrapping="Wrap"
+                                   Text="Сумма остатков активных счетов. Инвестиции и имущество добавятся позже."/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Расходы по категориям -->
+                <Border Grid.Row="0" Grid.Column="1"
+                        Margin="0,0,16,16"
+                        DataContext="{Binding Expenses}"
+                        Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Style="{StaticResource WidgetTitleStyle}" Text="Расходы по категориям"/>
+                            <TextBlock Margin="0,6,0,0"
+                                       Style="{StaticResource BalanceStyle}"
+                                       Text="{Binding Total, Converter={StaticResource MoneyConverter}}"/>
+                            <!-- Рост расходов — это плохо -->
+                            <controls:TrendIndicator Margin="0,4,0,0"
+                                                     Change="{Binding ChangePercent}"
+                                                     IsGrowthGood="False"
+                                                     Text="{Binding TrendText}"/>
+                        </StackPanel>
+
+                        <Grid Grid.Row="1"
+                              Margin="0,12,0,0"
+                              Visibility="{Binding HasData, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <lvc:PieChart Grid.Column="0"
+                                          Width="130"
+                                          Height="130"
+                                          VerticalAlignment="Top"
+                                          Series="{Binding Series}"/>
+
+                            <ItemsControl Grid.Column="1"
+                                          Margin="12,0,0,0"
+                                          ItemsSource="{Binding Legend}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <controls:CategoryBadge Grid.Column="0"
+                                                                    Color="{Binding Color}"
+                                                                    Text="{Binding Name}"/>
+                                            <TextBlock Grid.Column="1"
+                                                       Margin="8,0,0,0"
+                                                       Style="{StaticResource CaptionStyle}"
+                                                       Text="{Binding SharePercent, StringFormat='{}{0:0} %'}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+
+                        <TextBlock Grid.Row="1" Style="{StaticResource NoDataMessageStyle}"/>
+                    </Grid>
+                </Border>
+
+                <!-- Счета -->
+                <Border Grid.Row="0" Grid.Column="2"
+                        Margin="0,0,0,16"
+                        DataContext="{Binding Accounts}"
+                        Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource WidgetTitleStyle}" Text="Счета"/>
+                        <TextBlock Margin="0,6,0,12"
+                                   Style="{StaticResource BalanceStyle}"
+                                   Text="{Binding Total, Converter={StaticResource MoneyConverter}}"/>
+
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0"
+                                                   Style="{StaticResource BodyStyle}"
+                                                   Text="{Binding Name}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="1"
+                                                   Margin="8,0,0,0"
+                                                   FontWeight="SemiBold"
+                                                   Style="{StaticResource BodyStyle}"
+                                                   Text="{Binding Balance, Converter={StaticResource MoneyConverter}}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Style="{StaticResource NoItemsMessageStyle}" Text="Счетов пока нет"/>
+                        <TextBlock Margin="0,2,0,0"
+                                   Style="{StaticResource CaptionStyle}"
+                                   Text="{Binding HiddenCount, StringFormat='и ещё {0}'}"
+                                   Visibility="{Binding HasHidden, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Доходы и расходы -->
+                <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                        Margin="0,0,16,16"
+                        DataContext="{Binding IncomeExpense}"
+                        Style="{StaticResource CardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0"
+                                   Style="{StaticResource WidgetTitleStyle}"
+                                   Text="Доходы и расходы"/>
+
+                        <lvc:CartesianChart Grid.Row="1"
+                                            Margin="0,8,0,0"
+                                            LegendPosition="Bottom"
+                                            Series="{Binding Series}"
+                                            XAxes="{Binding XAxes}"
+                                            YAxes="{Binding YAxes}"
+                                            Visibility="{Binding HasData, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                        <TextBlock Grid.Row="1" Style="{StaticResource NoDataMessageStyle}"/>
+                    </Grid>
+                </Border>
+
+                <!-- Последние операции -->
+                <Border Grid.Row="1" Grid.Column="2"
+                        Margin="0,0,0,16"
+                        DataContext="{Binding RecentTransactions}"
+                        Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource WidgetTitleStyle}" Text="Последние операции"/>
+
+                        <ItemsControl Margin="0,12,0,0" ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <Ellipse Grid.Column="0"
+                                                 Width="8"
+                                                 Height="8"
+                                                 Margin="0,6,10,0"
+                                                 VerticalAlignment="Top"
+                                                 Fill="{Binding CategoryColor, TargetNullValue=#8A94A6}"/>
+
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Style="{StaticResource BodyStyle}"
+                                                       Text="{Binding Title}"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Style="{StaticResource CaptionStyle}"
+                                                       Text="{Binding Subtitle}"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+
+                                        <TextBlock Grid.Column="2"
+                                                   Margin="8,0,0,0"
+                                                   Style="{StaticResource TransactionAmountStyle}"
+                                                   Text="{Binding AmountText}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Style="{StaticResource NoItemsMessageStyle}" Text="Операций пока нет"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Места под будущие виджеты -->
+                <Border Grid.Row="2" Grid.Column="0" Margin="0,0,16,0" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource WidgetTitleStyle}" Text="Инвестиции"/>
+                        <TextBlock Margin="0,6,0,0" Style="{StaticResource CaptionStyle}" Text="Скоро"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="2" Grid.Column="1" Margin="0,0,16,0" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource WidgetTitleStyle}" Text="Цели"/>
+                        <TextBlock Margin="0,6,0,0" Style="{StaticResource CaptionStyle}" Text="Скоро"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource WidgetTitleStyle}" Text="Имущество"/>
+                        <TextBlock Margin="0,6,0,0" Style="{StaticResource CaptionStyle}" Text="Скоро"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
