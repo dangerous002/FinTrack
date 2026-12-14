@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using FinTrack.Application.Abstractions;
+using FinTrack.Application.Messages;
 using FinTrack.Domain.Enums;
 using FinTrack.Domain.ValueObjects;
 
@@ -10,37 +11,98 @@ namespace FinTrack.Wpf.ViewModels;
 /// <summary>Выбор периода (месяц, квартал, год) для дашборда и аналитики; общий для всего приложения.</summary>
 public sealed class PeriodSelectorViewModel : ObservableObject
 {
-    // Заглушка: поля понадобятся в реализации (коммит 7), иначе CS9113/CS0414.
+    // Свои названия, а не культура: результат не зависит от настроек системы.
+    private static readonly string[] MonthNames =
+    [
+        "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+        "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+    ];
+
     private readonly IClock _clock;
     private readonly IMessenger _messenger;
+
+    // Дата внутри выбранного периода: по ней выбирается период при смене вида (месяц/квартал/год).
+    private DateOnly _anchor;
+    private Period _current;
 
     public PeriodSelectorViewModel(IClock clock, IMessenger messenger)
     {
         _clock = clock;
         _messenger = messenger;
+
+        _anchor = clock.Today;
+        _current = Period.Containing(PeriodKind.Month, _anchor);
+
+        PreviousCommand = new RelayCommand(GoPrevious);
+        NextCommand = new RelayCommand(GoNext, () => CanGoNext);
+        TodayCommand = new RelayCommand(GoToToday);
+        SelectKindCommand = new RelayCommand<PeriodKind>(SelectKind);
     }
 
-    public Period Current => throw new NotImplementedException();
+    public Period Current => _current;
 
-    public PeriodKind Kind => throw new NotImplementedException();
+    public PeriodKind Kind => _current.Kind;
 
-    public bool IsMonth => throw new NotImplementedException();
+    public bool IsMonth => Kind == PeriodKind.Month;
 
-    public bool IsQuarter => throw new NotImplementedException();
+    public bool IsQuarter => Kind == PeriodKind.Quarter;
 
-    public bool IsYear => throw new NotImplementedException();
+    public bool IsYear => Kind == PeriodKind.Year;
 
-    /// <summary>«Ноябрь 2026», «4 квартал 2026» или «2026 год».</summary>
-    public string Title => throw new NotImplementedException();
+    public string Title => Kind switch
+    {
+        PeriodKind.Month => $"{MonthNames[_current.Start.Month - 1]} {_current.Start.Year}",
+        PeriodKind.Quarter => $"{(_current.Start.Month - 1) / 3 + 1} квартал {_current.Start.Year}",
+        _ => $"{_current.Start.Year} год"
+    };
 
-    /// <summary>Можно ли перейти к следующему периоду (будущие недоступны).</summary>
-    public bool CanGoNext => throw new NotImplementedException();
+    public bool CanGoNext => _current.Next().Start <= _clock.Today;
 
-    public IRelayCommand PreviousCommand => throw new NotImplementedException();
+    public IRelayCommand PreviousCommand { get; }
 
-    public IRelayCommand NextCommand => throw new NotImplementedException();
+    public IRelayCommand NextCommand { get; }
 
-    public IRelayCommand TodayCommand => throw new NotImplementedException();
+    public IRelayCommand TodayCommand { get; }
 
-    public IRelayCommand<PeriodKind> SelectKindCommand => throw new NotImplementedException();
+    public IRelayCommand<PeriodKind> SelectKindCommand { get; }
+
+    private void GoPrevious()
+    {
+        var previous = _current.Previous();
+        SetCurrent(previous, previous.Start);
+    }
+
+    private void GoNext()
+    {
+        if (!CanGoNext)
+            return;
+
+        var next = _current.Next();
+        SetCurrent(next, next.Start);
+    }
+
+    private void GoToToday()
+        => SetCurrent(Period.Containing(Kind, _clock.Today), _clock.Today);
+
+    private void SelectKind(PeriodKind kind)
+        => SetCurrent(Period.Containing(kind, _anchor), _anchor);
+
+    private void SetCurrent(Period period, DateOnly anchor)
+    {
+        _anchor = anchor;
+        if (period == _current)
+            return;
+
+        _current = period;
+        OnPropertyChanged(nameof(Current));
+        OnPropertyChanged(nameof(Kind));
+        OnPropertyChanged(nameof(IsMonth));
+        OnPropertyChanged(nameof(IsQuarter));
+        OnPropertyChanged(nameof(IsYear));
+        OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(CanGoNext));
+        NextCommand.NotifyCanExecuteChanged();
+
+        _messenger.Send(new PeriodChanged(period));
+    }
 }
