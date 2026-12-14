@@ -22,6 +22,7 @@ public static class PresentationServiceExtensions
         services.AddTransient<AnalyticsViewModel>();
         services.AddTransient<AssetsViewModel>();
         services.AddTransient<SettingsViewModel>();
+        services.AddSingleton<PeriodSelectorViewModel>();
 
         services.AddTransient<DemoDataViewModel>();
 
