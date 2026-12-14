@@ -1,5 +1,6 @@
 ﻿using FinTrack.Wpf.Services;
 using FinTrack.Wpf.ViewModels;
+using FinTrack.Wpf.ViewModels.Dashboard;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FinTrack.Wpf;
@@ -23,6 +24,7 @@ public static class PresentationServiceExtensions
         services.AddTransient<AssetsViewModel>();
         services.AddTransient<SettingsViewModel>();
         services.AddSingleton<PeriodSelectorViewModel>();
+        services.AddTransient<NetWorthWidgetViewModel>();
 
         services.AddTransient<DemoDataViewModel>();
 
