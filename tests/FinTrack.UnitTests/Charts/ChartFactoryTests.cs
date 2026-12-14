@@ -7,6 +7,7 @@ using SkiaSharp;
 
 namespace FinTrack.UnitTests.Charts;
 
+[Collection("LiveCharts")]
 public class ChartFactoryTests
 {
     // ---------- Кольцо расходов ----------

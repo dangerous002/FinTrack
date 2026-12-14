@@ -10,6 +10,7 @@ using LiveChartsCore.SkiaSharpView;
 
 namespace FinTrack.UnitTests.ViewModels.Dashboard;
 
+[Collection("LiveCharts")]
 public class IncomeExpenseWidgetViewModelTests
 {
     // «Сегодня» 20.11.2026 (FixedClock): выбран ноябрь 2026, окно июнь — ноябрь.

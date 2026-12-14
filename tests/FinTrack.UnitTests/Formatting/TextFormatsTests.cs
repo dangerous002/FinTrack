@@ -50,4 +50,25 @@ public class TextFormatsTests
     {
         Assert.Equal(expected, TextFormats.ComparedToPrevious(kind));
     }
+
+    [Theory]
+    [InlineData(1, "янв")]
+    [InlineData(11, "ноя")]
+    [InlineData(12, "дек")]
+    public void ShortMonthName_ReturnsRussianAbbreviation(int month, string expected)
+    {
+        Assert.Equal(expected, TextFormats.ShortMonthName(month));
+    }
+
+    [Fact]
+    public void ShortDate_CurrentYear_HasNoYear()
+    {
+        Assert.Equal("5 ноя", TextFormats.ShortDate(new DateOnly(2026, 11, 5), new DateOnly(2026, 11, 20)));
+    }
+
+    [Fact]
+    public void ShortDate_OtherYear_HasYear()
+    {
+        Assert.Equal("5 дек 2025", TextFormats.ShortDate(new DateOnly(2025, 12, 5), new DateOnly(2026, 11, 20)));
+    }
 }

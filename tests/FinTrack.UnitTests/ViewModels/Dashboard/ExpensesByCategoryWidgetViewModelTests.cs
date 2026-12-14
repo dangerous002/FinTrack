@@ -9,6 +9,7 @@ using FinTrack.Wpf.ViewModels.Dashboard;
 
 namespace FinTrack.UnitTests.ViewModels.Dashboard;
 
+[Collection("LiveCharts")]
 public class ExpensesByCategoryWidgetViewModelTests
 {
     // «Сегодня» 20.11.2026 (FixedClock): выбран ноябрь 2026.
