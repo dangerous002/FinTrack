@@ -15,7 +15,8 @@ public static class ChartTheme
     public static readonly SKColor Text = SKColor.Parse("#5F6A7D");    // TextMutedBrush
     public static readonly SKColor Grid = SKColor.Parse("#E1E5EC");    // BorderBrush
 
-    public const double DonutInnerRadius = 70;
+    public const double DonutInnerRadius = 52;
+    public const double DonutRingWidth = 28;
     public const double BarMaxWidth = 24;
     public const double BarCornerRadius = 4;
     public const double TrendLineWidth = 2;

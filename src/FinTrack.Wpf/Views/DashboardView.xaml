@@ -67,11 +67,11 @@
             <Grid Margin="24,24,8,8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="1.3*"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="300"/>
+                    <RowDefinition Height="310"/>
                     <RowDefinition Height="320"/>
                     <RowDefinition Height="130"/>
                 </Grid.RowDefinitions>
@@ -126,13 +126,13 @@
                               Margin="0,12,0,0"
                               Visibility="{Binding HasData, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="130"/>
+                                <ColumnDefinition Width="160"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
                             <lvc:PieChart Grid.Column="0"
-                                          Width="130"
-                                          Height="130"
+                                          Width="160"
+                                          Height="160"
                                           VerticalAlignment="Top"
                                           Series="{Binding Series}"/>
 

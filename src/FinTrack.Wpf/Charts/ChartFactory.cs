@@ -20,7 +20,9 @@ public static class ChartFactory
                 Name = category.Name,
                 Values = new[] { (double)category.Amount },
                 Fill = ChartTheme.Fill(SKColor.Parse(category.Color)),
-                InnerRadius = ChartTheme.DonutInnerRadius
+                InnerRadius = ChartTheme.DonutInnerRadius,
+                MaxRadialColumnWidth = ChartTheme.DonutRingWidth,
+                HoverPushout = 0
             })
             .ToArray();
 
