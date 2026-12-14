@@ -25,6 +25,7 @@ public static class PresentationServiceExtensions
         services.AddTransient<SettingsViewModel>();
         services.AddSingleton<PeriodSelectorViewModel>();
         services.AddTransient<NetWorthWidgetViewModel>();
+        services.AddTransient<ExpensesByCategoryWidgetViewModel>();
 
         services.AddTransient<DemoDataViewModel>();
 
