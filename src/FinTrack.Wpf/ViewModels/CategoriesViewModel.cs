@@ -22,20 +22,16 @@ public sealed class CategoriesViewModel : PageViewModelBase
         _categories = categories;
         _dialogs = dialogs;
 
-        LoadCommand = new AsyncRelayCommand(LoadAsync);
         AddCommand = new AsyncRelayCommand(AddAsync);
         AddSubcategoryCommand = new AsyncRelayCommand<CategoryDto>(AddSubcategoryAsync);
         EditCommand = new AsyncRelayCommand<CategoryDto>(EditAsync);
         ArchiveCommand = new AsyncRelayCommand<CategoryDto>(ArchiveAsync);
         DeleteCommand = new AsyncRelayCommand<CategoryDto>(DeleteAsync);
 
-        // static: лямбда не захватывает this (иначе мессенджер держал бы страницу в памяти).
-        messenger.Register<CategoriesViewModel, CategoriesChanged>(this, static (recipient, _) => recipient.LoadCommand.Execute(null));
+        ReloadOn<CategoriesChanged>(messenger);
 
         LoadCommand.Execute(null);
     }
-
-    public IAsyncRelayCommand LoadCommand { get; }
 
     public IAsyncRelayCommand AddCommand { get; }
 
@@ -63,10 +59,11 @@ public sealed class CategoriesViewModel : PageViewModelBase
         }
     }
 
-    private async Task LoadAsync()
+    protected override async Task<Action> LoadCoreAsync()
     {
         var categories = await _categories.GetAllAsync(ShowArchived);
-        Groups = BuildGroups(categories);
+
+        return () => Groups = BuildGroups(categories);
     }
 
     private async Task AddAsync()
