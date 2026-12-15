@@ -1,5 +1,4 @@
-﻿using CommunityToolkit.Mvvm.Input;
-using CommunityToolkit.Mvvm.Messaging;
+﻿using CommunityToolkit.Mvvm.Messaging;
 using FinTrack.Application.Dto;
 using FinTrack.Application.Messages;
 using FinTrack.Application.Services;
@@ -7,14 +6,11 @@ using FinTrack.Application.Services;
 namespace FinTrack.Wpf.ViewModels.Dashboard;
 
 /// <summary>Виджет «Счета»: пять самых крупных активных счетов и общая сумма.</summary>
-public sealed class AccountsWidgetViewModel : ViewModelBase
+public sealed class AccountsWidgetViewModel : ReloadableViewModel
 {
     private const int MaxItems = 5;
 
     private readonly IAccountService _accounts;
-
-    // Номер последней начатой загрузки: ответ более старого запроса не должен затирать свежий.
-    private int _loadVersion;
 
     private IReadOnlyList<AccountBalanceDto> _items = [];
     private decimal _total;
@@ -24,19 +20,12 @@ public sealed class AccountsWidgetViewModel : ViewModelBase
     {
         _accounts = accounts;
 
-        LoadCommand = new AsyncRelayCommand(LoadAsync, AsyncRelayCommandOptions.AllowConcurrentExecutions);
-
-        // static: лямбда не захватывает this, иначе мессенджер держал бы виджет в памяти.
-        messenger.Register<AccountsWidgetViewModel, AccountsChanged>(
-            this, static (recipient, _) => recipient.LoadCommand.Execute(null));
+        ReloadOn<AccountsChanged>(messenger);
         // Остатки меняются от любой операции.
-        messenger.Register<AccountsWidgetViewModel, TransactionsChanged>(
-            this, static (recipient, _) => recipient.LoadCommand.Execute(null));
+        ReloadOn<TransactionsChanged>(messenger);
 
         LoadCommand.Execute(null);
     }
-
-    public IAsyncRelayCommand LoadCommand { get; }
 
     /// <summary>До пяти счетов по убыванию остатка.</summary>
     public IReadOnlyList<AccountBalanceDto> Items
@@ -71,21 +60,20 @@ public sealed class AccountsWidgetViewModel : ViewModelBase
 
     public bool HasHidden => HiddenCount > 0;
 
-    private async Task LoadAsync()
+    protected override async Task<Action> LoadCoreAsync()
     {
-        var version = ++_loadVersion;
-
         var accounts = await _accounts.GetBalancesAsync(includeArchived: false);
-        if (version != _loadVersion)
-            return;
 
         var ordered = accounts
             .OrderByDescending(a => a.Balance)
             .ThenBy(a => a.Name)
             .ToList();
 
-        Items = ordered.Take(MaxItems).ToList();
-        Total = ordered.Sum(a => a.Balance);
-        HiddenCount = Math.Max(0, ordered.Count - MaxItems);
+        return () =>
+        {
+            Items = ordered.Take(MaxItems).ToList();
+            Total = ordered.Sum(a => a.Balance);
+            HiddenCount = Math.Max(0, ordered.Count - MaxItems);
+        };
     }
 }

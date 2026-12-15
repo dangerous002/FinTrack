@@ -1,5 +1,4 @@
-﻿using CommunityToolkit.Mvvm.Input;
-using CommunityToolkit.Mvvm.Messaging;
+﻿using CommunityToolkit.Mvvm.Messaging;
 using FinTrack.Application.Dto;
 using FinTrack.Application.Messages;
 using FinTrack.Application.Services;
@@ -10,15 +9,12 @@ using LiveChartsCore;
 namespace FinTrack.Wpf.ViewModels.Dashboard;
 
 /// <summary>Виджет «Расходы по категориям»: кольцевая диаграмма, итог и изменение к прошлому периоду.</summary>
-public sealed class ExpensesByCategoryWidgetViewModel : ViewModelBase
+public sealed class ExpensesByCategoryWidgetViewModel : ReloadableViewModel
 {
     private const int LegendSize = 6;
 
     private readonly IAnalyticsService _analytics;
     private readonly PeriodSelectorViewModel _period;
-
-    // Номер последней начатой загрузки: ответ более старого запроса не должен затирать свежий.
-    private int _loadVersion;
 
     private ISeries[] _series = [];
     private IReadOnlyList<CategoryExpenseDto> _legend = [];
@@ -31,21 +27,13 @@ public sealed class ExpensesByCategoryWidgetViewModel : ViewModelBase
         _analytics = analytics;
         _period = period;
 
-        LoadCommand = new AsyncRelayCommand(LoadAsync, AsyncRelayCommandOptions.AllowConcurrentExecutions);
-
-        // static: лямбда не захватывает this, иначе мессенджер держал бы виджет в памяти.
-        messenger.Register<ExpensesByCategoryWidgetViewModel, PeriodChanged>(
-            this, static (recipient, _) => recipient.LoadCommand.Execute(null));
-        messenger.Register<ExpensesByCategoryWidgetViewModel, TransactionsChanged>(
-            this, static (recipient, _) => recipient.LoadCommand.Execute(null));
+        ReloadOn<PeriodChanged>(messenger);
+        ReloadOn<TransactionsChanged>(messenger);
         // Переименование или перекраска категории меняет подписи и цвета секторов.
-        messenger.Register<ExpensesByCategoryWidgetViewModel, CategoriesChanged>(
-            this, static (recipient, _) => recipient.LoadCommand.Execute(null));
+        ReloadOn<CategoriesChanged>(messenger);
 
         LoadCommand.Execute(null);
     }
-
-    public IAsyncRelayCommand LoadCommand { get; }
 
     /// <summary>Секторы кольца: по одному на категорию верхнего уровня.</summary>
     public ISeries[] Series
@@ -87,21 +75,20 @@ public sealed class ExpensesByCategoryWidgetViewModel : ViewModelBase
         private set => SetProperty(ref _trendText, value);
     }
 
-    private async Task LoadAsync()
+    protected override async Task<Action> LoadCoreAsync()
     {
-        var version = ++_loadVersion;
         var period = _period.Current;
-
         var breakdown = await _analytics.GetExpensesByCategoryAsync(period);
-        if (version != _loadVersion)
-            return;
 
-        Series = ChartFactory.CreateExpenseDonut(breakdown);
-        Legend = breakdown.Categories.Take(LegendSize).ToList();
-        Total = breakdown.Total;
-        ChangePercent = breakdown.ChangePercent;
-        TrendText = breakdown.ChangePercent is { } percent
-            ? $"{TextFormats.Percent(percent)} {TextFormats.ComparedToPrevious(period.Kind)}"
-            : string.Empty;
+        return () =>
+        {
+            Series = ChartFactory.CreateExpenseDonut(breakdown);
+            Legend = breakdown.Categories.Take(LegendSize).ToList();
+            Total = breakdown.Total;
+            ChangePercent = breakdown.ChangePercent;
+            TrendText = breakdown.ChangePercent is { } percent
+                ? $"{TextFormats.Percent(percent)} {TextFormats.ComparedToPrevious(period.Kind)}"
+                : string.Empty;
+        };
     }
 }

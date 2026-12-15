@@ -1,5 +1,4 @@
-﻿using CommunityToolkit.Mvvm.Input;
-using CommunityToolkit.Mvvm.Messaging;
+﻿using CommunityToolkit.Mvvm.Messaging;
 using FinTrack.Application.Abstractions;
 using FinTrack.Application.Dto;
 using FinTrack.Application.Messages;
@@ -11,15 +10,12 @@ using FinTrack.Wpf.Formatting;
 namespace FinTrack.Wpf.ViewModels.Dashboard;
 
 /// <summary>Виджет «Последние операции»: пять самых свежих.</summary>
-public sealed class RecentTransactionsWidgetViewModel : ViewModelBase
+public sealed class RecentTransactionsWidgetViewModel : ReloadableViewModel
 {
     private const int MaxItems = 5;
 
     private readonly ITransactionService _transactions;
     private readonly IClock _clock;
-
-    // Номер последней начатой загрузки: ответ более старого запроса не должен затирать свежий.
-    private int _loadVersion;
 
     private IReadOnlyList<RecentTransactionItem> _items = [];
 
@@ -31,21 +27,13 @@ public sealed class RecentTransactionsWidgetViewModel : ViewModelBase
         _transactions = transactions;
         _clock = clock;
 
-        LoadCommand = new AsyncRelayCommand(LoadAsync, AsyncRelayCommandOptions.AllowConcurrentExecutions);
-
-        // static: лямбда не захватывает this, иначе мессенджер держал бы виджет в памяти.
-        messenger.Register<RecentTransactionsWidgetViewModel, TransactionsChanged>(
-            this, static (recipient, _) => recipient.LoadCommand.Execute(null));
+        ReloadOn<TransactionsChanged>(messenger);
         // Переименование счёта или категории меняет подписи строк.
-        messenger.Register<RecentTransactionsWidgetViewModel, AccountsChanged>(
-            this, static (recipient, _) => recipient.LoadCommand.Execute(null));
-        messenger.Register<RecentTransactionsWidgetViewModel, CategoriesChanged>(
-            this, static (recipient, _) => recipient.LoadCommand.Execute(null));
+        ReloadOn<AccountsChanged>(messenger);
+        ReloadOn<CategoriesChanged>(messenger);
 
         LoadCommand.Execute(null);
     }
-
-    public IAsyncRelayCommand LoadCommand { get; }
 
     public IReadOnlyList<RecentTransactionItem> Items
     {
@@ -59,17 +47,15 @@ public sealed class RecentTransactionsWidgetViewModel : ViewModelBase
 
     public bool HasItems => Items.Count > 0;
 
-    private async Task LoadAsync()
+    protected override async Task<Action> LoadCoreAsync()
     {
-        var version = ++_loadVersion;
-
         // Сервис отдаёт операции новыми сверху; берём первые пять.
         var all = await _transactions.QueryAsync(new TransactionFilter());
-        if (version != _loadVersion)
-            return;
 
         var today = _clock.Today;
-        Items = all.Take(MaxItems).Select(t => ToItem(t, today)).ToList();
+        var items = all.Take(MaxItems).Select(t => ToItem(t, today)).ToList();
+
+        return () => Items = items;
     }
 
     private static RecentTransactionItem ToItem(TransactionDto t, DateOnly today)
