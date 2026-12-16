@@ -20,14 +20,13 @@ public sealed class TransactionsViewModel : PageViewModelBase
     private int _foundCount;
     private decimal _totalIncome;
     private decimal _totalExpense;
-    private int _loadVersion;
 
     public TransactionsViewModel(
         ITransactionService transactions,
         IAccountService accounts,
         ICategoryService categories,
         IDialogService dialogs,
-        IMessenger messenger)           : base("Операции")
+        IMessenger messenger) : base("Операции")
     {
         _transactions = transactions;
         _accounts = accounts;
@@ -37,17 +36,18 @@ public sealed class TransactionsViewModel : PageViewModelBase
         Filter = new TransactionFilterViewModel();
         Filter.Changed += OnFilterChanged;
 
-        // Параллельные запуски разрешены: иначе загрузка по новому фильтру пропадала бы,
-        // пока идёт предыдущая. Устаревшие ответы отсекает номер загрузки.
-        LoadItemsCommand = new AsyncRelayCommand(LoadItemsAsync, AsyncRelayCommandOptions.AllowConcurrentExecutions);
+        // Параллельные запуски разрешены: иначе обновление списков пропадало бы, пока идёт предыдущее.
         RefreshCommand = new AsyncRelayCommand(RefreshAsync, AsyncRelayCommandOptions.AllowConcurrentExecutions);
         AddCommand = new AsyncRelayCommand(AddAsync);
         EditCommand = new AsyncRelayCommand<TransactionDto>(EditAsync);
         DeleteCommand = new AsyncRelayCommand<TransactionDto>(DeleteAsync);
         ResetFilterCommand = new RelayCommand(Filter.Reset);
 
+        // Новая операция меняет только таблицу: перезагружаем её базовой командой.
+        ReloadOn<TransactionsChanged>(messenger);
+
+        // Счета и категории меняют ещё и списки в панели фильтров.
         // static: лямбда не захватывает this, мессенджер не удерживает страницу в памяти.
-        messenger.Register<TransactionsViewModel, TransactionsChanged>(this, static (recipient, _) => recipient.LoadItemsCommand.Execute(null));
         messenger.Register<TransactionsViewModel, AccountsChanged>(this, static (recipient, _) => recipient.RefreshCommand.Execute(null));
         messenger.Register<TransactionsViewModel, CategoriesChanged>(this, static (recipient, _) => recipient.RefreshCommand.Execute(null));
 
@@ -55,8 +55,6 @@ public sealed class TransactionsViewModel : PageViewModelBase
     }
 
     public TransactionFilterViewModel Filter { get; }
-
-    public IAsyncRelayCommand LoadItemsCommand { get; }
 
     public IAsyncRelayCommand RefreshCommand { get; }
 
@@ -92,32 +90,34 @@ public sealed class TransactionsViewModel : PageViewModelBase
         private set => SetProperty(ref _totalExpense, value);
     }
 
-    private void OnFilterChanged(object? sender, EventArgs e) => LoadItemsCommand.Execute(null);
+    private void OnFilterChanged(object? sender, EventArgs e) => LoadCommand.Execute(null);
 
-    /// <summary>Списки для панели фильтров и сама таблица.</summary>
+    /// <summary>Таблица по текущему фильтру; устаревшие ответы отсекает база.</summary>
+    protected override async Task<Action> LoadCoreAsync()
+    {
+        var transactions = await _transactions.QueryAsync(Filter.ToFilter());
+
+        var items = transactions.Select(t => new TransactionItem(t)).ToList();
+        var income = transactions.Where(t => t.Type == TransactionType.Income).Sum(t => t.Amount);
+        var expense = transactions.Where(t => t.Type == TransactionType.Expense).Sum(t => t.Amount);
+
+        return () =>
+        {
+            Items = items;
+            FoundCount = transactions.Count;
+            TotalIncome = income;
+            TotalExpense = expense;
+        };
+    }
+
+    /// <summary>Списки для панели фильтров и затем сама таблица.</summary>
     private async Task RefreshAsync()
     {
         var accounts = await _accounts.GetBalancesAsync(includeArchived: true);
         var categories = await _categories.GetAllAsync(includeArchived: true);
         Filter.SetOptions(accounts, categories);
 
-        await LoadItemsAsync();
-    }
-
-    private async Task LoadItemsAsync()
-    {
-        var version = ++_loadVersion;
-
-        var transactions = await _transactions.QueryAsync(Filter.ToFilter());
-
-        // Пока шёл запрос, мог начаться новый: старый ответ уже не нужен.
-        if (version != _loadVersion)
-            return;
-
-        Items = transactions.Select(t => new TransactionItem(t)).ToList();
-        FoundCount = transactions.Count;
-        TotalIncome = transactions.Where(t => t.Type == TransactionType.Income).Sum(t => t.Amount);
-        TotalExpense = transactions.Where(t => t.Type == TransactionType.Expense).Sum(t => t.Amount);
+        await LoadCommand.ExecuteAsync(null);
     }
 
     private async Task AddAsync()
@@ -138,8 +138,10 @@ public sealed class TransactionsViewModel : PageViewModelBase
         if (transaction is null)
             return;
 
-        var confirmed = await _dialogs.ConfirmAsync("Удаление операции", $"Удалить операцию от {transaction.Date:dd.MM.yyyy} на сумму {transaction.Amount:0.00}? Это действие нельзя отменить.");
-        
+        var confirmed = await _dialogs.ConfirmAsync(
+            "Удаление операции",
+            $"Удалить операцию от {transaction.Date:dd.MM.yyyy} на сумму {transaction.Amount:0.00}? Это действие нельзя отменить.");
+
         if (!confirmed)
             return;
 

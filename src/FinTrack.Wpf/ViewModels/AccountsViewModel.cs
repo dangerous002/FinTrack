@@ -23,21 +23,15 @@ public sealed class AccountsViewModel : PageViewModelBase
         _accounts = accounts;
         _dialogs = dialogs;
 
-        LoadCommand = new AsyncRelayCommand(LoadAsync);
         AddCommand = new AsyncRelayCommand(AddAsync);
         EditCommand = new AsyncRelayCommand<AccountBalanceDto>(EditAsync);
         ArchiveCommand = new AsyncRelayCommand<AccountBalanceDto>(ArchiveAsync);
         DeleteCommand = new AsyncRelayCommand<AccountBalanceDto>(DeleteAsync);
 
-        // static: лямбда не захватывает this, иначе мессенджер держал бы страницу в памяти (см. пояснение выше).
-        messenger.Register<AccountsViewModel, AccountsChanged>(
-            this,
-            static (recipient, _) => recipient.LoadCommand.Execute(null));
+        ReloadOn<AccountsChanged>(messenger);
 
         LoadCommand.Execute(null);
     }
-
-    public IAsyncRelayCommand LoadCommand { get; }
 
     public IAsyncRelayCommand AddCommand { get; }
 
@@ -73,12 +67,15 @@ public sealed class AccountsViewModel : PageViewModelBase
         }
     }
 
-    private async Task LoadAsync()
+    protected override async Task<Action> LoadCoreAsync()
     {
         var accounts = await _accounts.GetBalancesAsync(ShowArchived);
 
-        Groups = BuildGroups(accounts);
-        TotalBalance = accounts.Where(a => !a.IsArchived).Sum(a => a.Balance);
+        return () =>
+        {
+            Groups = BuildGroups(accounts);
+            TotalBalance = accounts.Where(a => !a.IsArchived).Sum(a => a.Balance);
+        };
     }
 
     private async Task AddAsync()

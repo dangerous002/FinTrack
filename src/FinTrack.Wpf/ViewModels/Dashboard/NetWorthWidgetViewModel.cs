@@ -1,5 +1,4 @@
-﻿using CommunityToolkit.Mvvm.Input;
-using CommunityToolkit.Mvvm.Messaging;
+﻿using CommunityToolkit.Mvvm.Messaging;
 using FinTrack.Application.Abstractions;
 using FinTrack.Application.Messages;
 using FinTrack.Application.Services;
@@ -8,14 +7,11 @@ using FinTrack.Wpf.Formatting;
 namespace FinTrack.Wpf.ViewModels.Dashboard;
 
 /// <summary>Виджет «Чистый капитал»: значение на конец периода и изменение к прошлому периоду.</summary>
-public sealed class NetWorthWidgetViewModel : ViewModelBase
+public sealed class NetWorthWidgetViewModel : ReloadableViewModel
 {
     private readonly INetWorthService _netWorth;
     private readonly PeriodSelectorViewModel _period;
     private readonly IClock _clock;
-
-    // Номер последней начатой загрузки: ответ более старого запроса не должен затирать свежий.
-    private int _loadVersion;
 
     private decimal _value;
     private decimal? _changePercent;
@@ -28,20 +24,12 @@ public sealed class NetWorthWidgetViewModel : ViewModelBase
         _period = period;
         _clock = clock;
 
-        LoadCommand = new AsyncRelayCommand(LoadAsync, AsyncRelayCommandOptions.AllowConcurrentExecutions);
-
-        // static: лямбда не захватывает this, иначе мессенджер держал бы виджет в памяти.
-        messenger.Register<NetWorthWidgetViewModel, PeriodChanged>(
-            this, static (recipient, _) => recipient.LoadCommand.Execute(null));
-        messenger.Register<NetWorthWidgetViewModel, TransactionsChanged>(
-            this, static (recipient, _) => recipient.LoadCommand.Execute(null));
-        messenger.Register<NetWorthWidgetViewModel, AccountsChanged>(
-            this, static (recipient, _) => recipient.LoadCommand.Execute(null));
+        ReloadOn<PeriodChanged>(messenger);
+        ReloadOn<TransactionsChanged>(messenger);
+        ReloadOn<AccountsChanged>(messenger);
 
         LoadCommand.Execute(null);
     }
-
-    public IAsyncRelayCommand LoadCommand { get; }
 
     /// <summary>Чистый капитал на конец выбранного периода (для текущего: на сегодня).</summary>
     public decimal Value
@@ -71,20 +59,19 @@ public sealed class NetWorthWidgetViewModel : ViewModelBase
         private set => SetProperty(ref _trendText, value);
     }
 
-    private async Task LoadAsync()
+    protected override async Task<Action> LoadCoreAsync()
     {
-        var version = ++_loadVersion;
         var period = _period.Current;
-
         var result = await _netWorth.GetNetWorthAsync(period, _clock.Today);
-        if (version != _loadVersion)
-            return;
 
-        Value = result.Value;
-        ChangePercent = result.ChangePercent;
-        ChangeAmountText = TextFormats.SignedMoney(result.Change);
-        TrendText = result.ChangePercent is { } percent
-            ? $"{TextFormats.Percent(percent)} {TextFormats.ComparedToPrevious(period.Kind)}"
-            : string.Empty;
+        return () =>
+        {
+            Value = result.Value;
+            ChangePercent = result.ChangePercent;
+            ChangeAmountText = TextFormats.SignedMoney(result.Change);
+            TrendText = result.ChangePercent is { } percent
+                ? $"{TextFormats.Percent(percent)} {TextFormats.ComparedToPrevious(period.Kind)}"
+                : string.Empty;
+        };
     }
 }
