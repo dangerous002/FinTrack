@@ -3,7 +3,7 @@ using FinTrack.Domain.Enums;
 
 namespace FinTrack.Domain.Calculations;
 
-/// <summary>Остаток счёта (правило 5 ТЗ). Остаток не хранится, а вычисляется из операций.</summary>
+/// <summary>Остаток счёта (правило 5 ТЗ). Остаток не хранится, а вычисляется из операций и сделок.</summary>
 public static class BalanceCalculator
 {
     public static decimal Calculate(Account account, IEnumerable<Transaction> transactions)
@@ -36,4 +36,29 @@ public static class BalanceCalculator
     /// <summary>Остаток на конец дня <paramref name="asOf"/>: учитываются операции не позже этой даты.</summary>
     public static decimal Calculate(Account account, IEnumerable<Transaction> transactions, DateOnly asOf)
         => Calculate(account, transactions.Where(t => t.Date <= asOf));
+
+    /// <summary>Остаток с учётом сделок по инвестициям: покупка уменьшает остаток, продажа увеличивает.</summary>
+    public static decimal Calculate(Account account, IEnumerable<Transaction> transactions, IEnumerable<Deal> deals)
+    {
+        var balance = Calculate(account, transactions);
+
+        foreach (var deal in deals)
+        {
+            if (deal.AccountId != account.Id)
+                continue;
+
+            var amount = deal.Quantity * deal.Price;
+            balance += deal.Type == DealType.Buy ? -amount : amount;
+        }
+
+        return balance;
+    }
+
+    /// <summary>Остаток со сделками на конец дня <paramref name="asOf"/>.</summary>
+    public static decimal Calculate(
+        Account account,
+        IEnumerable<Transaction> transactions,
+        IEnumerable<Deal> deals,
+        DateOnly asOf)
+        => Calculate(account, transactions.Where(t => t.Date <= asOf), deals.Where(d => d.Date <= asOf));
 }
