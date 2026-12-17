@@ -331,20 +331,20 @@ WPF-проект — одно главное окно с боковой нави
 
 **Артём**
 
-- [ ] `Period`, `TrendCalculator`
-- [ ] `AnalyticsService`: расходы по категориям, доходы и расходы по месяцам, процент изменения к прошлому периоду
-- [ ] Первая версия `NetWorthService` (остатки счетов)
+- [x] `Period`, `TrendCalculator`
+- [x] `AnalyticsService`: расходы по категориям, доходы и расходы по месяцам, процент изменения к прошлому периоду
+- [x] Первая версия `NetWorthService` (остатки счетов)
 
 **Антон**
 
-- [ ] `ChartFactory` и `ChartTheme` (LiveCharts2): столбцы с трендом, кольцевая диаграмма
-- [ ] Виджеты: чистый капитал, расходы по категориям, доходы и расходы, счета, последние операции; контрол `PeriodSelector`
-- [ ] Тесты `TrendCalculatorTests`, `PeriodTests`, `AnalyticsServiceTests`
+- [x] `ChartFactory` и `ChartTheme` (LiveCharts2): столбцы с трендом, кольцевая диаграмма
+- [x] Виджеты: чистый капитал, расходы по категориям, доходы и расходы, счета, последние операции; контрол `PeriodSelector`
+- [x] Тесты `TrendCalculatorTests`, `PeriodTests`, `AnalyticsServiceTests`
 
 **Вместе**
 
-- [ ] `DashboardViewModel`, `PeriodSelectorViewModel`, 5 первых виджет-ViewModel
-- [ ] Кнопка «+ Операция» с главного экрана
+- [x] `DashboardViewModel`, `PeriodSelectorViewModel`, 5 первых виджет-ViewModel
+- [x] Кнопка «+ Операция» с главного экрана
 
 Готово, когда: добавил операцию — виджеты обновились сами.
 
