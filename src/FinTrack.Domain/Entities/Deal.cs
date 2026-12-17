@@ -14,4 +14,10 @@ public class Deal : Entity
     public DealType Type { get; set; }
     public decimal Quantity { get; set; }
     public decimal Price { get; set; }
+
+    /// <summary>
+    /// Правило 1 (количество и цена больше нуля) и допустимая дробность количества для типа инструмента.
+    /// </summary>
+    public void EnsureValid(InstrumentType instrumentType)
+        => throw new NotImplementedException();
 }
