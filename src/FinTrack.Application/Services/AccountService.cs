@@ -19,6 +19,9 @@ public sealed class AccountService(IUnitOfWorkFactory unitOfWorkFactory, IMessen
         // Одна выборка операций на все счета (раньше было по запросу на каждый счёт).
         var transactions = await unitOfWork.Transactions.ListAsync(cancellationToken);
 
+        // Сделки по инвестициям тоже меняют остаток (правило 5).
+        var deals = (await unitOfWork.Deals.ListAsync(cancellationToken)).ToLookup(d => d.AccountId);
+
         // Раскладываем операции по счетам, которых они касаются.
         // Перевод касается двух счетов: откуда и куда.
         var byAccount = new Dictionary<int, List<Transaction>>();
@@ -41,7 +44,7 @@ public sealed class AccountService(IUnitOfWorkFactory unitOfWorkFactory, IMessen
             .Select(account =>
             {
                 var own = byAccount.TryGetValue(account.Id, out var list) ? list : [];
-                return ToDto(account, BalanceCalculator.Calculate(account, own));
+                return ToDto(account, BalanceCalculator.Calculate(account, own, deals[account.Id]));
             })
             .ToList();
     }
