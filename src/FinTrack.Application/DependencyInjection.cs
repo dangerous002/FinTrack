@@ -15,6 +15,7 @@ public static class DependencyInjection
         services.AddTransient<ITransactionService, TransactionService>();
         services.AddTransient<IAnalyticsService, AnalyticsService>();
         services.AddTransient<INetWorthService, NetWorthService>();
+        services.AddTransient<IDealService, DealService>();
         services.AddTransient<DemoDataSeeder>();
 
         // Сервисы (AccountService и др.) регистрируются здесь по мере появления.
