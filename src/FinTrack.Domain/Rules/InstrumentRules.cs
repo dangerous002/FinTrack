@@ -12,5 +12,13 @@ public static class InstrumentRules
         => type is InstrumentType.Crypto or InstrumentType.PreciousMetal;
 
     public static bool IsValidQuantity(InstrumentType type, decimal quantity)
-        => throw new NotImplementedException();
+    {
+        if (quantity <= 0m)
+            return false;
+
+        var digits = AllowsFractionalQuantity(type) ? MaxFractionDigits : 0;
+
+        // Округление до допустимого числа знаков не меняет число, только если лишних знаков нет.
+        return decimal.Round(quantity, digits) == quantity;
+    }
 }
