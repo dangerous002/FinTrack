@@ -35,4 +35,24 @@
         <views:DashboardView/>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type vm:PortfolioEditViewModel}">
+        <views:PortfolioEditView/>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:PositionEditViewModel}">
+        <views:PositionEditView/>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:PriceEditViewModel}">
+        <views:PriceEditView/>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:DealEditViewModel}">
+        <views:DealEditView/>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:InvestmentsViewModel}">
+        <views:InvestmentsView/>
+    </DataTemplate>
+
 </ResourceDictionary>

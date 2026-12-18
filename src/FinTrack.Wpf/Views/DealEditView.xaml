@@ -1,0 +1,49 @@
+﻿<UserControl x:Class="FinTrack.Wpf.Views.DealEditView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel MinWidth="380">
+        <Border HorizontalAlignment="Left" Style="{StaticResource SegmentedPanelStyle}">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton Content="Покупка"
+                             IsChecked="{Binding IsBuy}"
+                             Style="{StaticResource SegmentButtonStyle}"/>
+                <RadioButton Content="Продажа"
+                             IsChecked="{Binding IsSell}"
+                             Style="{StaticResource SegmentButtonStyle}"/>
+            </StackPanel>
+        </Border>
+        <TextBlock Margin="0,6,0,20"
+                   Style="{StaticResource CaptionStyle}"
+                   Text="{Binding HeldText}"/>
+
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Счёт расчётов"/>
+        <ComboBox Margin="0,0,0,20"
+                  DisplayMemberPath="Name"
+                  ItemsSource="{Binding AccountOptions}"
+                  SelectedValue="{Binding AccountId}"
+                  SelectedValuePath="Id"
+                  Style="{StaticResource ComboBoxStyle}"/>
+
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Дата"/>
+        <DatePicker Margin="0,0,0,20"
+                    SelectedDate="{Binding Date}"
+                    Style="{StaticResource DatePickerStyle}"/>
+
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Количество"/>
+        <TextBox Style="{StaticResource FormTextBoxStyle}"
+                 Text="{Binding QuantityText, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBlock Margin="0,6,0,20"
+                   Style="{StaticResource CaptionStyle}"
+                   Text="{Binding QuantityHint}"/>
+
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Цена за единицу, ₽"/>
+        <TextBox Margin="0,0,0,20"
+                 Style="{StaticResource FormTextBoxStyle}"
+                 Text="{Binding PriceText, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <TextBlock Style="{StaticResource LabelStyle}" Text="Сумма сделки"/>
+        <TextBlock Margin="0,4,0,8"
+                   Style="{StaticResource BalanceStyle}"
+                   Text="{Binding TotalText}"/>
+    </StackPanel>
+</UserControl>
