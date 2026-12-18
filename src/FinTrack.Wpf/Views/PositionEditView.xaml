@@ -1,7 +1,7 @@
 ﻿<UserControl x:Class="FinTrack.Wpf.Views.PositionEditView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <StackPanel>
+    <StackPanel MinWidth="380">
         <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Название"/>
         <TextBox Margin="0,0,0,20"
                  Style="{StaticResource FormTextBoxStyle}"
