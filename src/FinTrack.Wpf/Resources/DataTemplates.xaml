@@ -51,4 +51,8 @@
         <views:DealEditView/>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type vm:InvestmentsViewModel}">
+        <views:InvestmentsView/>
+    </DataTemplate>
+
 </ResourceDictionary>
