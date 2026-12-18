@@ -47,4 +47,8 @@
         <views:PriceEditView/>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type vm:DealEditViewModel}">
+        <views:DealEditView/>
+    </DataTemplate>
+
 </ResourceDictionary>
