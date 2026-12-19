@@ -1,0 +1,13 @@
+[1mdiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml[m
+[1mindex 27fde3e..d71d9a2 100644[m
+[1m--- a/.github/workflows/ci.yml[m
+[1m+++ b/.github/workflows/ci.yml[m
+[36m@@ -15,7 +15,7 @@[m [mjobs:[m
+       - name: Setup .NET[m
+         uses: actions/setup-dotnet@v4[m
+         with:[m
+[31m-          dotnet-version: 11.0.x[m
+[32m+[m[32m          dotnet-version: 10.0.x[m
+ [m
+       - name: Restore[m
+         run: dotnet restore[m
