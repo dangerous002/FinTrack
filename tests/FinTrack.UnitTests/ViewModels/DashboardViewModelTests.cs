@@ -89,6 +89,37 @@ public class DashboardViewModelTests
         Assert.Equal([typeof(TransactionEditViewModel)], _dialogs.ShownDialogs);
     }
 
+    [Fact]
+    public async Task Investments_LoadDataOnCreation()
+    {
+        _factory.Data.Accounts.Add(new Account { Id = 1, Name = "Брокерский", Type = AccountType.Debit, InitialBalance = 5_000m });
+        _factory.Data.Portfolios.Add(new Portfolio { Id = 1, Name = "Акции" });
+        _factory.Data.Positions.Add(new Position
+        {
+            Id = 1,
+            PortfolioId = 1,
+            Name = "Акция",
+            InstrumentType = InstrumentType.Stock,
+            CurrentPrice = 125m
+        });
+        _factory.Data.Deals.Add(new Deal
+        {
+            Id = 1,
+            PositionId = 1,
+            AccountId = 1,
+            Date = new DateOnly(2026, 11, 1),
+            Type = DealType.Buy,
+            Quantity = 10m,
+            Price = 100m
+        });
+
+        var dashboard = CreateDashboard();
+        await Settle(dashboard.Investments.LoadCommand);
+
+        Assert.True(dashboard.Investments.HasData);
+        Assert.True(dashboard.Investments.IsProfit);
+    }
+
     private DashboardViewModel CreateDashboard()
     {
         var clock = new FixedClock();
@@ -98,8 +129,8 @@ public class DashboardViewModelTests
             new ExpensesByCategoryWidgetViewModel(new AnalyticsService(_factory), _period, _messenger),
             new IncomeExpenseWidgetViewModel(new AnalyticsService(_factory), _period, _messenger),
             new AccountsWidgetViewModel(new AccountService(_factory, _messenger), _messenger),
-            new RecentTransactionsWidgetViewModel(
-                new TransactionService(_factory, _messenger), clock, _messenger),
+            new RecentTransactionsWidgetViewModel(new TransactionService(_factory, _messenger), clock, _messenger),
+            new InvestmentsWidgetViewModel(new PortfolioService(_factory, _messenger), _messenger),
             _dialogs);
     }
 
