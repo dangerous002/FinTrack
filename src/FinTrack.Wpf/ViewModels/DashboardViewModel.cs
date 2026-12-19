@@ -10,14 +10,15 @@ public sealed class DashboardViewModel : PageViewModelBase
     private readonly IDialogService _dialogs;
 
     public DashboardViewModel(
-        PeriodSelectorViewModel period,
-        NetWorthWidgetViewModel netWorth,
-        ExpensesByCategoryWidgetViewModel expenses,
-        IncomeExpenseWidgetViewModel incomeExpense,
-        AccountsWidgetViewModel accounts,
-        RecentTransactionsWidgetViewModel recentTransactions,
-        IDialogService dialogs)
-        : base("Главная")
+          PeriodSelectorViewModel period,
+          NetWorthWidgetViewModel netWorth,
+          ExpensesByCategoryWidgetViewModel expenses,
+          IncomeExpenseWidgetViewModel incomeExpense,
+          AccountsWidgetViewModel accounts,
+          RecentTransactionsWidgetViewModel recentTransactions,
+          InvestmentsWidgetViewModel investments,
+          IDialogService dialogs)
+          : base("Главная")
     {
         Period = period;
         NetWorth = netWorth;
@@ -25,10 +26,13 @@ public sealed class DashboardViewModel : PageViewModelBase
         IncomeExpense = incomeExpense;
         Accounts = accounts;
         RecentTransactions = recentTransactions;
+        Investments = investments;
         _dialogs = dialogs;
 
         AddTransactionCommand = new AsyncRelayCommand(AddTransactionAsync);
     }
+
+    public InvestmentsWidgetViewModel Investments { get; }
 
     public PeriodSelectorViewModel Period { get; }
 

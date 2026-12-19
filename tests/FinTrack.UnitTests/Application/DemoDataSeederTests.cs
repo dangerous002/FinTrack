@@ -22,7 +22,9 @@ public class DemoDataSeederTests
         _seeder = new DemoDataSeeder(
             _accounts,
             new CategoryService(_factory, messenger),
-            new TransactionService(_factory, messenger));
+            new TransactionService(_factory, messenger),
+            new PortfolioService(_factory, messenger),
+            new DealService(_factory, messenger));
     }
 
     [Fact]
@@ -30,7 +32,7 @@ public class DemoDataSeederTests
     {
         var created = await _seeder.SeedAsync(Today);
 
-        Assert.Equal(3, _factory.Data.Accounts.Count);
+        Assert.Equal(4, _factory.Data.Accounts.Count);
         Assert.NotEmpty(_factory.Data.Categories);
         Assert.Equal(created, _factory.Data.Transactions.Count);
         Assert.InRange(created, 90, 150);
@@ -88,5 +90,28 @@ public class DemoDataSeederTests
 
         Assert.Equal(0, second);
         Assert.Equal(transactionsAfterFirst, _factory.Data.Transactions.Count);
+    }
+
+    [Fact]
+    public async Task SeedAsync_CreatesPortfoliosPositionsAndDeals()
+    {
+        await _seeder.SeedAsync(Today);
+
+        Assert.Equal(2, _factory.Data.Portfolios.Count);
+        Assert.Equal(4, _factory.Data.Positions.Count);
+        Assert.Equal(6, _factory.Data.Deals.Count);
+        Assert.All(_factory.Data.Deals, d => Assert.True(d.Date <= Today));
+    }
+
+    [Fact]
+    public async Task SeedAsync_PortfoliosHaveProfitableHoldings()
+    {
+        await _seeder.SeedAsync(Today);
+
+        var summaries = await new PortfolioService(_factory, new StrongReferenceMessenger())
+            .GetSummariesAsync(includeArchived: false);
+
+        Assert.All(summaries, s => Assert.True(s.Invested > 0m));
+        Assert.Contains(summaries, s => s.Profit > 0m);
     }
 }

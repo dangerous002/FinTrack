@@ -39,6 +39,29 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+
+        <!-- Прибыль/убыток по инвестициям: цвет по знаку -->
+        <Style x:Key="InvestmentProfitStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStyle}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsProfit}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource IncomeBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsLoss}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource ExpenseBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- «Вложений пока нет»: скрывается, когда есть данные -->
+        <Style x:Key="NoInvestmentsMessageStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionStyle}">
+            <Setter Property="Margin" Value="0,6,0,0"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasData}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
 
     <Grid>
@@ -278,13 +301,27 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Места под будущие виджеты -->
-                <Border Grid.Row="2" Grid.Column="0" Margin="0,0,16,0" Style="{StaticResource CardStyle}">
+                <!-- Инвестиции -->
+                <Border Grid.Row="2" Grid.Column="0"
+                        Margin="0,0,16,0"
+                        DataContext="{Binding Investments}"
+                        Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource WidgetTitleStyle}" Text="Инвестиции"/>
-                        <TextBlock Margin="0,6,0,0" Style="{StaticResource CaptionStyle}" Text="Скоро"/>
+
+                        <StackPanel Visibility="{Binding HasData, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Margin="0,6,0,0"
+                                       Style="{StaticResource BalanceStyle}"
+                                       Text="{Binding ValueText}"/>
+                            <TextBlock Margin="0,4,0,0"
+                                       Style="{StaticResource InvestmentProfitStyle}"
+                                       Text="{Binding ProfitText}"/>
+                        </StackPanel>
+
+                        <TextBlock Style="{StaticResource NoInvestmentsMessageStyle}" Text="Вложений пока нет"/>
                     </StackPanel>
                 </Border>
+
                 <Border Grid.Row="2" Grid.Column="1" Margin="0,0,16,0" Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource WidgetTitleStyle}" Text="Цели"/>
