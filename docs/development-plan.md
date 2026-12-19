@@ -354,18 +354,18 @@ WPF-проект — одно главное окно с боковой нави
 
 **Артём**
 
-- [ ] `PositionCalculator` (правило 9), `PositionFactory`
-- [ ] `PortfolioService`, `DealService` (правила 6 и 7 через UnitOfWork), правка `BalanceCalculator` для сделок
-- [ ] DTO `PortfolioSummary`, `PositionSummary`, сообщение `InvestmentsChanged`
+- [x] `PositionCalculator` (правило 9), `PositionFactory`
+- [x] `PortfolioService`, `DealService` (правила 6 и 7 через UnitOfWork), правка `BalanceCalculator` для сделок
+- [x] DTO `PortfolioSummary`, `PositionSummary`, сообщение `InvestmentsChanged`
 
 **Антон**
 
-- [ ] Тесты правил 6, 7, 9 и `PositionFactoryTests` — до реализации
-- [ ] `InvestmentsView`, формы портфеля, позиции, сделки, виджет «Инвестиции»
+- [x] Тесты правил 6, 7, 9 и `PositionFactoryTests` — до реализации
+- [x] `InvestmentsView`, формы портфеля, позиции, сделки, виджет «Инвестиции»
 
 **Вместе**
 
-- [ ] `InvestmentsViewModel` (+ портфель, позиция, сделка), `PortfolioEditViewModel`, `PositionEditViewModel`, `DealEditViewModel`
+- [x] `InvestmentsViewModel` (+ портфель, позиция, сделка), `PortfolioEditViewModel`, `PositionEditViewModel`, `DealEditViewModel`
 
 Готово, когда: купил позицию — остаток счёта уменьшился; продать больше, чем есть, нельзя.
 
