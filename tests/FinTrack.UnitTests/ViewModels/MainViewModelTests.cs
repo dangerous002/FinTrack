@@ -63,7 +63,9 @@ public class MainViewModelTests
         var seeder = new DemoDataSeeder(
             new AccountService(factory, messenger),
             new CategoryService(factory, messenger),
-            new TransactionService(factory, messenger));
+            new TransactionService(factory, messenger),
+            new PortfolioService(factory, messenger),
+            new DealService(factory, messenger));
         return new DemoDataViewModel(seeder, new FixedClock());
     }
 }
