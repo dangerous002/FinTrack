@@ -15,6 +15,11 @@ public sealed class DemoDataSeeder(
     IPortfolioService portfolioService,
     IDealService dealService)
 {
+    private const int LargeMonthsCount = 36;
+    public const int LargeOperationsCount = 10_000;
+
+    private static readonly string[] HealthNotes = ["Аптека", "Врач", "Анализы"];
+
     private const int MonthsCount = 6;
     private const int RandomSeed = 2026;
 
@@ -33,14 +38,7 @@ public sealed class DemoDataSeeder(
         if (existing.Count > 0)
             return 0;
 
-        var card = await accountService.CreateAsync(
-            new CreateAccountRequest("Карта", AccountType.Debit, 30_000m, null, null), cancellationToken);
-        var cash = await accountService.CreateAsync(
-            new CreateAccountRequest("Наличные", AccountType.Debit, 5_000m, null, null), cancellationToken);
-        var savings = await accountService.CreateAsync(
-            new CreateAccountRequest("Накопительный", AccountType.Savings, 100_000m, null, null), cancellationToken);
-        var broker = await accountService.CreateAsync(
-            new CreateAccountRequest("Брокерский", AccountType.Debit, 200_000m, null, null), cancellationToken);
+        var (card, cash, savings, broker) = await CreateAccountsAsync(cancellationToken);
 
         var categories = await CreateCategoriesAsync(cancellationToken);
 
@@ -92,12 +90,99 @@ public sealed class DemoDataSeeder(
                 Add(TransactionType.Expense, RandomDay(), RandomAmount(500, 3_000), card.Id, categories.Entertainment, Pick(EntertainmentNotes));
         }
 
-        foreach (var request in requests.OrderBy(r => r.Date))
-            await transactionService.CreateAsync(request, cancellationToken);
+        // Одним пакетом: одна запись в базу и одно сообщение вместо сотни.
+        await transactionService.CreateManyAsync(
+            requests.OrderBy(r => r.Date).ToList(), cancellationToken);
 
         await SeedInvestmentsAsync(today, broker.Id, cancellationToken);
 
         return requests.Count;
+    }
+
+    /// <summary>
+    /// Большой набор для проверки скорости (ТЗ 4.2: не более 1 с на экран при 10 000 операций).
+    /// Как и <see cref="SeedAsync"/>, работает только на пустой базе. Возвращает число операций (не меньше
+    /// регулярных; 0 — базу не трогали).
+    /// </summary>
+    public async Task<int> SeedLargeAsync(
+        DateOnly today,
+        int operationsCount = LargeOperationsCount,
+        CancellationToken cancellationToken = default)
+    {
+        var existing = await accountService.GetBalancesAsync(true, cancellationToken);
+        if (existing.Count > 0)
+            return 0;
+
+        var (card, cash, savings, broker) = await CreateAccountsAsync(cancellationToken);
+        var categories = await CreateCategoriesAsync(cancellationToken);
+
+        var random = new Random(RandomSeed);
+        var firstMonth = new DateOnly(today.Year, today.Month, 1).AddMonths(-(LargeMonthsCount - 1));
+        var requests = new List<CreateTransactionRequest>(operationsCount);
+
+        // Операции после «сегодня» не создаём.
+        void Add(TransactionType type, DateOnly date, decimal amount, int accountId, int? categoryId, string note, int? targetAccountId = null)
+        {
+            if (date <= today)
+                requests.Add(new CreateTransactionRequest(date, amount, type, accountId, targetAccountId, categoryId, note));
+        }
+
+        // Регулярные операции каждого месяца.
+        for (var i = 0; i < LargeMonthsCount; i++)
+        {
+            var month = firstMonth.AddDays(0).AddMonths(i);
+            Add(TransactionType.Income, month.AddDays(4), 160_000m, card.Id, categories.Salary, "Зарплата");
+            Add(TransactionType.Transfer, month.AddDays(5), 10_000m, card.Id, null, "Откладываю", savings.Id);
+            Add(TransactionType.Transfer, month.AddDays(6), 8_000m, card.Id, null, "Снял наличные", cash.Id);
+            Add(TransactionType.Expense, month.AddDays(14), 4_500m, card.Id, categories.Utilities, "Коммунальные услуги");
+        }
+
+        // Остальное добираем случайными расходами; продукты в списке дважды: они встречаются чаще.
+        var kinds = new (int CategoryId, string[] Notes, int Min, int Max)[]
+        {
+            (categories.Groceries, GroceryNotes, 100, 700),
+            (categories.Groceries, GroceryNotes, 100, 700),
+            (categories.Cafe, CafeNotes, 150, 600),
+            (categories.Transport, TransportNotes, 40, 300),
+            (categories.Entertainment, EntertainmentNotes, 200, 1_000),
+            (categories.Health, HealthNotes, 100, 1_200)
+        };
+
+        var totalDays = today.DayNumber - firstMonth.DayNumber + 1;
+        while (requests.Count < operationsCount)
+        {
+            var date = firstMonth.AddDays(random.Next(totalDays));
+            var kind = kinds[random.Next(kinds.Length)];
+            var amount = random.Next(kind.Min / 10, kind.Max / 10 + 1) * 10m;
+            var note = kind.Notes[random.Next(kind.Notes.Length)];
+
+            // Мелкий транспорт иногда оплачивается наличными.
+            var accountId = kind.CategoryId == categories.Transport && random.Next(3) == 0 ? cash.Id : card.Id;
+
+            Add(TransactionType.Expense, date, amount, accountId, kind.CategoryId, note);
+        }
+
+        await transactionService.CreateManyAsync(
+            requests.OrderBy(r => r.Date).ToList(), cancellationToken);
+
+        await SeedInvestmentsAsync(today, broker.Id, cancellationToken);
+
+        return requests.Count;
+    }
+
+    private async Task<(AccountBalanceDto Card, AccountBalanceDto Cash, AccountBalanceDto Savings, AccountBalanceDto Broker)>
+        CreateAccountsAsync(CancellationToken cancellationToken)
+    {
+        var card = await accountService.CreateAsync(
+            new CreateAccountRequest("Карта", AccountType.Debit, 30_000m, null, null), cancellationToken);
+        var cash = await accountService.CreateAsync(
+            new CreateAccountRequest("Наличные", AccountType.Debit, 5_000m, null, null), cancellationToken);
+        var savings = await accountService.CreateAsync(
+            new CreateAccountRequest("Накопительный", AccountType.Savings, 100_000m, null, null), cancellationToken);
+        var broker = await accountService.CreateAsync(
+            new CreateAccountRequest("Брокерский", AccountType.Debit, 200_000m, null, null), cancellationToken);
+
+        return (card, cash, savings, broker);
     }
 
     private async Task SeedInvestmentsAsync(DateOnly today, int accountId, CancellationToken cancellationToken)
