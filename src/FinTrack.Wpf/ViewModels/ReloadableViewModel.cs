@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using FinTrack.Application.Messages;
 
 namespace FinTrack.Wpf.ViewModels;
 
@@ -12,6 +13,9 @@ public abstract class ReloadableViewModel : ViewModelBase
 {
     // Номер последней начатой загрузки: ответ более старого запроса не должен затирать свежий.
     private int _loadVersion;
+
+    // Запоминается при первой подписке: через него сообщаем об ошибке загрузки.
+    private IMessenger? _messenger;
 
     protected ReloadableViewModel()
     {
@@ -31,15 +35,29 @@ public abstract class ReloadableViewModel : ViewModelBase
 
     /// <summary>Перезагружать при каждом сообщении указанного типа.</summary>
     protected void ReloadOn<TMessage>(IMessenger messenger) where TMessage : class
+    {
+        _messenger = messenger;
+
         // static: лямбда не захватывает this, иначе мессенджер держал бы ViewModel в памяти.
-        => messenger.Register<ReloadableViewModel, TMessage>(
+        messenger.Register<ReloadableViewModel, TMessage>(
             this, static (recipient, _) => recipient.LoadCommand.Execute(null));
+    }
 
     private async Task ReloadAsync()
     {
         var version = ++_loadVersion;
 
-        var apply = await LoadCoreAsync();
+        Action apply;
+        try
+        {
+            apply = await LoadCoreAsync();
+        }
+        catch (Exception ex) when (_messenger is { } messenger)
+        {
+            // Данные на экране остаются прежними; об ошибке позаботится LoadErrorReporter.
+            messenger.Send(new LoadFailed(ex));
+            return;
+        }
 
         if (version == _loadVersion)
             apply();

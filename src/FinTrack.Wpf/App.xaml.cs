@@ -34,6 +34,8 @@ public partial class App : System.Windows.Application
             services.AddInfrastructure();
             services.AddPresentation();
             _services = services.BuildServiceProvider();
+            // Создаём заранее: подписка на LoadFailed должна появиться до загрузки первых виджетов.
+            _services.GetRequiredService<LoadErrorReporter>();
 
             var dialogs = _services.GetRequiredService<IDialogService>();
             new GlobalExceptionHandler(dialogs.ShowError, logger).Attach(Dispatcher);

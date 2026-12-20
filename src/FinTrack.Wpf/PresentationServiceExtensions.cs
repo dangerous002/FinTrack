@@ -46,6 +46,8 @@ public static class PresentationServiceExtensions
         services.AddTransient<ForecastWidgetViewModel>();
         services.AddTransient<GoalsWidgetViewModel>();
 
+        services.AddSingleton<LoadErrorReporter>();
+
         return services;
     }
 }
