@@ -375,18 +375,18 @@ WPF-проект — одно главное окно с боковой нави
 
 **Артём**
 
-- [ ] `GoalCalculator`, `GoalService` (правило 10)
-- [ ] `IForecastStrategy`, `AverageForecastStrategy` (и по желанию `TrendForecastStrategy`), `ForecastService` (правило 11)
-- [ ] `NetWorthService` полностью: счета + портфели, история по месяцам (правило 12)
+- [x] `GoalCalculator`, `GoalService` (правило 10)
+- [x] `IForecastStrategy`, `AverageForecastStrategy` (и по желанию `TrendForecastStrategy`), `ForecastService` (правило 11)
+- [x] `NetWorthService` полностью: счета + портфели, история по месяцам (правило 12)
 
 **Антон**
 
-- [ ] Тесты правил 10–12 — до реализации
-- [ ] `GoalsView`, `AnalyticsView`, виджеты «Цели», «Прогноз», «Динамика капитала»
+- [x] Тесты правил 10–12 — до реализации
+- [x] `GoalsView`, `AnalyticsView`, виджеты «Цели», «Прогноз», «Динамика капитала»
 
 **Вместе**
 
-- [ ] `GoalsViewModel`, `GoalEditViewModel`, `AnalyticsViewModel`, 4 оставшихся виджет-ViewModel
+- [x] `GoalsViewModel`, `GoalEditViewModel`, `AnalyticsViewModel`, 4 оставшихся виджет-ViewModel
 
 Готово, когда: прогноз и чистый капитал совпадают с ручным расчётом на тестовых данных.
 
