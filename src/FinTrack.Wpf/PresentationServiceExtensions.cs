@@ -47,6 +47,7 @@ public static class PresentationServiceExtensions
         services.AddTransient<GoalsWidgetViewModel>();
 
         services.AddSingleton<LoadErrorReporter>();
+        services.AddSingleton<LoadTimingLogger>();
 
         return services;
     }
