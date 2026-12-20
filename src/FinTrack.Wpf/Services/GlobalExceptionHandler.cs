@@ -16,6 +16,7 @@ public sealed class GlobalExceptionHandler(Action<string> showError)
     {
         BusinessRuleException or NotFoundException => exception.Message,
         AggregateException aggregate => GetUserMessage(aggregate.GetBaseException()),
+        BusinessRuleException or NotFoundException or DatabaseUnavailableException => exception.Message,
         _ => GenericMessage
     };
 

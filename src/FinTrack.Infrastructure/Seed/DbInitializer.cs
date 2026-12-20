@@ -15,14 +15,21 @@ public class DbInitializer
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
-        await using var context = await _contextFactory.CreateDbContextAsync(cancellationToken);
-
-        await context.Database.MigrateAsync(cancellationToken);
-
-        if (!await context.Categories.AnyAsync(cancellationToken))
+        try
         {
-            context.Categories.AddRange(DefaultCategories.Create());
-            await context.SaveChangesAsync(cancellationToken);
+            await using var context = await _contextFactory.CreateDbContextAsync(cancellationToken);
+
+            await context.Database.MigrateAsync(cancellationToken);
+
+            if (!await context.Categories.AnyAsync(cancellationToken))
+            {
+                context.Categories.AddRange(DefaultCategories.Create());
+                await context.SaveChangesAsync(cancellationToken);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            throw DatabaseErrors.Translate(ex);
         }
     }
 }
