@@ -118,7 +118,7 @@
                         <TextBlock Margin="0,16,0,0"
                                    Style="{StaticResource CaptionStyle}"
                                    TextWrapping="Wrap"
-                                   Text="Сумма остатков активных счетов. Инвестиции и имущество добавятся позже."/>
+                                   Text="{Binding BreakdownText}"/>
                     </StackPanel>
                 </Border>
 

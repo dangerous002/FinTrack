@@ -12,11 +12,13 @@ public sealed class NetWorthWidgetViewModel : ReloadableViewModel
     private readonly INetWorthService _netWorth;
     private readonly PeriodSelectorViewModel _period;
     private readonly IClock _clock;
+    private static readonly System.Globalization.CultureInfo RussianCulture = new("ru-RU");
 
     private decimal _value;
     private decimal? _changePercent;
     private string _changeAmountText = string.Empty;
     private string _trendText = string.Empty;
+    private string _breakdownText = string.Empty;
 
     public NetWorthWidgetViewModel(INetWorthService netWorth, PeriodSelectorViewModel period, IClock clock, IMessenger messenger)
     {
@@ -27,6 +29,9 @@ public sealed class NetWorthWidgetViewModel : ReloadableViewModel
         ReloadOn<PeriodChanged>(messenger);
         ReloadOn<TransactionsChanged>(messenger);
         ReloadOn<AccountsChanged>(messenger);
+
+        // Сделки и цены меняют стоимость портфелей, а значит и капитал.
+        ReloadOn<InvestmentsChanged>(messenger);
 
         LoadCommand.Execute(null);
     }
@@ -59,6 +64,13 @@ public sealed class NetWorthWidgetViewModel : ReloadableViewModel
         private set => SetProperty(ref _trendText, value);
     }
 
+    /// <summary>«Счета 700,00 ₽ · Инвестиции 300,00 ₽»; без инвестиций — только счета.</summary>
+    public string BreakdownText
+    {
+        get => _breakdownText;
+        private set => SetProperty(ref _breakdownText, value);
+    }
+
     protected override async Task<Action> LoadCoreAsync()
     {
         var period = _period.Current;
@@ -72,6 +84,13 @@ public sealed class NetWorthWidgetViewModel : ReloadableViewModel
             TrendText = result.ChangePercent is { } percent
                 ? $"{TextFormats.Percent(percent)} {TextFormats.ComparedToPrevious(period.Kind)}"
                 : string.Empty;
+
+            BreakdownText = result.PortfoliosValue == 0m
+                ? $"Счета {FormatMoney(result.AccountsValue)}"
+                : $"Счета {FormatMoney(result.AccountsValue)} · Инвестиции {FormatMoney(result.PortfoliosValue)}";
         };
     }
+
+    private static string FormatMoney(decimal value)
+        => value.ToString("N2", RussianCulture) + "\u00A0₽";
 }
