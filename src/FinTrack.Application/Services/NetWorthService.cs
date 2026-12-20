@@ -27,5 +27,8 @@ public sealed class NetWorthService(IUnitOfWorkFactory unitOfWorkFactory) : INet
         return new NetWorthDto(value, value - previousValue, TrendCalculator.PercentChange(previousValue, value));
     }
 
+    public Task<IReadOnlyList<NetWorthPointDto>> GetHistoryAsync(Period period, DateOnly today, CancellationToken cancellationToken = default)
+        => throw new NotImplementedException();
+
     private static DateOnly Min(DateOnly a, DateOnly b) => a <= b ? a : b;
 }
