@@ -59,4 +59,8 @@
         <views:GoalEditView/>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type vm:GoalsViewModel}">
+        <views:GoalsView/>
+    </DataTemplate>
+
 </ResourceDictionary>
