@@ -26,16 +26,7 @@ public sealed class TransactionService(IUnitOfWorkFactory unitOfWorkFactory, IMe
 
     public async Task<TransactionDto> CreateAsync(CreateTransactionRequest request, CancellationToken cancellationToken = default)
     {
-        var transaction = new Transaction
-        {
-            Date = request.Date,
-            Amount = request.Amount,
-            Type = request.Type,
-            AccountId = request.AccountId,
-            TargetAccountId = request.TargetAccountId,
-            CategoryId = request.CategoryId,
-            Note = NormalizeNote(request.Note)
-        };
+        var transaction = ToNewTransaction(request);
 
         TransactionDto dto;
         using (var unitOfWork = unitOfWorkFactory.Create())
@@ -51,6 +42,31 @@ public sealed class TransactionService(IUnitOfWorkFactory unitOfWorkFactory, IMe
 
         messenger.Send(new TransactionsChanged());
         return dto;
+    }
+
+    public async Task<int> CreateManyAsync(IReadOnlyList<CreateTransactionRequest> requests, CancellationToken cancellationToken = default)
+    {
+        if (requests.Count == 0)
+            return 0;
+
+        using (var unitOfWork = unitOfWorkFactory.Create())
+        {
+            // Счета и категории читаем один раз на весь пакет.
+            var lookup = await LoadLookupAsync(unitOfWork, cancellationToken);
+
+            foreach (var request in requests)
+            {
+                var transaction = ToNewTransaction(request);
+                Validate(transaction, lookup, existing: null);
+                await unitOfWork.Transactions.AddAsync(transaction, cancellationToken);
+            }
+
+            // Одно сохранение = одна транзакция в базе: все операции или ни одной.
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+
+        messenger.Send(new TransactionsChanged());
+        return requests.Count;
     }
 
     public async Task UpdateAsync(UpdateTransactionRequest request, CancellationToken cancellationToken = default)
@@ -152,6 +168,17 @@ public sealed class TransactionService(IUnitOfWorkFactory unitOfWorkFactory, IMe
                 throw new BusinessRuleException(transaction.Type == TransactionType.Income ? "Для дохода нужна категория дохода." : "Для расхода нужна категория расхода.");
         }
     }
+
+    private static Transaction ToNewTransaction(CreateTransactionRequest request) => new()
+    {
+        Date = request.Date,
+        Amount = request.Amount,
+        Type = request.Type,
+        AccountId = request.AccountId,
+        TargetAccountId = request.TargetAccountId,
+        CategoryId = request.CategoryId,
+        Note = NormalizeNote(request.Note)
+    };
 
     private static async Task<Lookup> LoadLookupAsync(IUnitOfWork unitOfWork, CancellationToken cancellationToken)
     {
