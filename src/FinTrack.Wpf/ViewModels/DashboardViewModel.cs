@@ -17,6 +17,9 @@ public sealed class DashboardViewModel : PageViewModelBase
           AccountsWidgetViewModel accounts,
           RecentTransactionsWidgetViewModel recentTransactions,
           InvestmentsWidgetViewModel investments,
+          NetWorthHistoryWidgetViewModel netWorthHistory,
+          ForecastWidgetViewModel forecast,
+          GoalsWidgetViewModel goals,
           IDialogService dialogs)
           : base("Главная")
     {
@@ -27,10 +30,19 @@ public sealed class DashboardViewModel : PageViewModelBase
         Accounts = accounts;
         RecentTransactions = recentTransactions;
         Investments = investments;
+        NetWorthHistory = netWorthHistory;
+        Forecast = forecast;
+        Goals = goals;
         _dialogs = dialogs;
 
         AddTransactionCommand = new AsyncRelayCommand(AddTransactionAsync);
     }
+
+    public NetWorthHistoryWidgetViewModel NetWorthHistory { get; }
+
+    public ForecastWidgetViewModel Forecast { get; }
+
+    public GoalsWidgetViewModel Goals { get; }
 
     public InvestmentsWidgetViewModel Investments { get; }
 

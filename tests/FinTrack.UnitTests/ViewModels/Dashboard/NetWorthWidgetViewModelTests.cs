@@ -101,6 +101,69 @@ public class NetWorthWidgetViewModelTests
         Assert.Equal(750m, widget.Value);
     }
 
+    [Fact]
+    public async Task Load_WithoutInvestments_BreakdownShowsOnlyAccounts()
+    {
+        var widget = await CreateWidgetAsync();
+
+        Assert.Equal("Счета 500,00\u00A0₽", widget.BreakdownText);
+    }
+
+    [Fact]
+    public async Task Load_WithInvestments_BreakdownShowsAccountsAndInvestments()
+    {
+        AddInvestment();
+
+        var widget = await CreateWidgetAsync();
+
+        // Карта 500 + брокерский (400 − покупка 200) = 700; портфель 2 × 150 = 300.
+        Assert.Equal("Счета 700,00\u00A0₽ · Инвестиции 300,00\u00A0₽", widget.BreakdownText);
+        Assert.Equal(1000m, widget.Value);
+    }
+
+    [Fact]
+    public async Task InvestmentsChanged_Reloads()
+    {
+        var widget = await CreateWidgetAsync();
+        Assert.Equal(500m, widget.Value);
+
+        AddInvestment();
+        _messenger.Send(new InvestmentsChanged());
+        await Settle(widget);
+
+        Assert.Equal(1000m, widget.Value);
+    }
+
+    private void AddInvestment()
+    {
+        _factory.Data.Accounts.Add(new Account
+        {
+            Id = 2,
+            Name = "Брокерский",
+            Type = AccountType.Debit,
+            InitialBalance = 400m
+        });
+        _factory.Data.Portfolios.Add(new Portfolio { Id = 1, Name = "Акции" });
+        _factory.Data.Positions.Add(new Position
+        {
+            Id = 1,
+            PortfolioId = 1,
+            Name = "Акция",
+            InstrumentType = InstrumentType.Stock,
+            CurrentPrice = 150m
+        });
+        _factory.Data.Deals.Add(new Deal
+        {
+            Id = 1,
+            PositionId = 1,
+            AccountId = 2,
+            Date = new DateOnly(2026, 11, 1),
+            Type = DealType.Buy,
+            Quantity = 2m,
+            Price = 100m
+        });
+    }
+
     private async Task<NetWorthWidgetViewModel> CreateWidgetAsync()
     {
         var widget = new NetWorthWidgetViewModel(
