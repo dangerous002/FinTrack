@@ -127,4 +127,71 @@ public class ChartFactoryTests
         Assert.Empty(((ColumnSeries<double>)model.Series[0]).Values!);
         Assert.Empty(((LineSeries<double>)model.Series[2]).Values!);
     }
+
+    // ---------- Динамика капитала ----------
+
+    private static readonly IReadOnlyList<NetWorthPointDto> NetWorthPoints =
+    [
+        new(new DateOnly(2026, 9, 1), 100m),
+        new(new DateOnly(2026, 10, 1), 200m),
+        new(new DateOnly(2026, 11, 1), 300m)
+    ];
+
+    [Fact]
+    public void CreateNetWorthLine_CreatesCapitalAndTrendLines()
+    {
+        var model = ChartFactory.CreateNetWorthLine(NetWorthPoints);
+
+        Assert.Equal(["Капитал", "Тренд"], model.Series.Select(s => s.Name));
+        Assert.All(model.Series, s => Assert.IsType<LineSeries<double>>(s));
+    }
+
+    [Fact]
+    public void CreateNetWorthLine_PutsMonthlyValuesIntoSeries()
+    {
+        var model = ChartFactory.CreateNetWorthLine(NetWorthPoints);
+
+        Assert.Equal([100d, 200d, 300d], ((LineSeries<double>)model.Series[0]).Values!);
+    }
+
+    [Fact]
+    public void CreateNetWorthLine_TrendIsLinearTrendOfValues()
+    {
+        var points = new List<NetWorthPointDto>
+        {
+            new(new DateOnly(2026, 9, 1), 100m),
+            new(new DateOnly(2026, 10, 1), 250m),
+            new(new DateOnly(2026, 11, 1), 220m)
+        };
+
+        var model = ChartFactory.CreateNetWorthLine(points);
+
+        var expected = TrendCalculator.LinearTrend([100m, 250m, 220m]).Select(v => (double)v);
+        Assert.Equal(expected, ((LineSeries<double>)model.Series[1]).Values!);
+    }
+
+    [Fact]
+    public void CreateNetWorthLine_LabelsMonthsInRussian()
+    {
+        var model = ChartFactory.CreateNetWorthLine(NetWorthPoints);
+
+        Assert.Equal(["сен", "окт", "ноя"], Assert.Single(model.XAxes).Labels!);
+    }
+
+    [Fact]
+    public void CreateNetWorthLine_ValueAxisIsNotForcedToZero()
+    {
+        var model = ChartFactory.CreateNetWorthLine(NetWorthPoints);
+
+        Assert.Null(Assert.Single(model.YAxes).MinLimit);
+    }
+
+    [Fact]
+    public void CreateNetWorthLine_NoPoints_ReturnsEmptySeries()
+    {
+        var model = ChartFactory.CreateNetWorthLine([]);
+
+        Assert.Equal(2, model.Series.Length);
+        Assert.Empty(((LineSeries<double>)model.Series[0]).Values!);
+    }
 }

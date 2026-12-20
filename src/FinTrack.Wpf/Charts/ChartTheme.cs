@@ -14,6 +14,7 @@ public static class ChartTheme
     public static readonly SKColor Trend = SKColor.Parse("#C25A00");    // TrendBrush
     public static readonly SKColor Text = SKColor.Parse("#5F6A7D");    // TextMutedBrush
     public static readonly SKColor Grid = SKColor.Parse("#E1E5EC");    // BorderBrush
+    public static readonly SKColor NetWorth = SKColor.Parse("#2F5FD0");  // акцентный цвет приложения
 
     public const double DonutInnerRadius = 52;
     public const double DonutRingWidth = 28;

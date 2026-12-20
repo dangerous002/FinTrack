@@ -82,4 +82,52 @@ public static class ChartFactory
 
         return new BarChartModel(series, [xAxis], [yAxis]);
     }
+
+    /// <summary>Динамика чистого капитала по месяцам и её линия тренда.</summary>
+    public static LineChartModel CreateNetWorthLine(IReadOnlyList<NetWorthPointDto> points)
+    {
+        var values = points.Select(p => p.Value).ToList();
+        var actual = values.Select(v => (double)v).ToArray();
+        var trend = TrendCalculator.LinearTrend(values).Select(v => (double)v).ToArray();
+
+        ISeries[] series =
+        [
+            new LineSeries<double>
+            {
+                Name = "Капитал",
+                Values = actual,
+                Stroke = ChartTheme.Line(ChartTheme.NetWorth, 3),
+                // Полупрозрачная заливка под линией: график читается как «площадь» капитала.
+                Fill = ChartTheme.Fill(ChartTheme.NetWorth.WithAlpha(32)),
+                GeometrySize = 7,
+                LineSmoothness = 0
+            },
+            new LineSeries<double>
+            {
+                Name = "Тренд",
+                Values = trend,
+                Fill = null,
+                GeometrySize = 0,
+                LineSmoothness = 0,
+                Stroke = ChartTheme.Line(ChartTheme.Trend, (float)ChartTheme.TrendLineWidth)
+            }
+        ];
+
+        var xAxis = new Axis
+        {
+            Labels = points.Select(p => TextFormats.ShortMonthName(p.Month.Month)).ToArray(),
+            LabelsPaint = ChartTheme.Fill(ChartTheme.Text)
+        };
+
+        // В отличие от столбцов, нуль не фиксируем: капитал может быть отрицательным,
+        // а при больших значениях ось «от нуля» сплющила бы изменения.
+        var yAxis = new Axis
+        {
+            Labeler = value => value.ToString("N0", Russian),
+            LabelsPaint = ChartTheme.Fill(ChartTheme.Text),
+            SeparatorsPaint = ChartTheme.Line(ChartTheme.Grid, 1)
+        };
+
+        return new LineChartModel(series, [xAxis], [yAxis]);
+    }
 }
