@@ -1,7 +1,9 @@
 ﻿using FinTrack.Application.Abstractions;
+using FinTrack.Application.Settings;
 using FinTrack.Infrastructure.Persistence;
 using FinTrack.Infrastructure.Platform;
 using FinTrack.Infrastructure.Seed;
+using FinTrack.Infrastructure.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -18,6 +20,11 @@ public static class DependencyInjection
         services.AddSingleton<IUnitOfWorkFactory, EfUnitOfWorkFactory>();
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<DbInitializer>();
+
+        // Файл настроек лежит рядом с базой данных.
+        var settingsPath = Path.Combine(Path.GetDirectoryName(path)!, "settings.json");
+        services.AddSingleton<ISettingsService>(
+            sp => new JsonSettingsService(sp.GetRequiredService<IAppLogger>(), settingsPath));
 
         return services;
     }
