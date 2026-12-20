@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using FinTrack.Application.Abstractions;
 using FinTrack.Application.Messages;
+using FinTrack.Application.Settings;
 using FinTrack.Domain.Enums;
 using FinTrack.Domain.ValueObjects;
 
@@ -25,13 +26,16 @@ public sealed class PeriodSelectorViewModel : ObservableObject
     private DateOnly _anchor;
     private Period _current;
 
-    public PeriodSelectorViewModel(IClock clock, IMessenger messenger)
+    public PeriodSelectorViewModel(IClock clock, IMessenger messenger, ISettingsService? settings = null)
     {
         _clock = clock;
         _messenger = messenger;
 
+        // Вид периода при запуске берётся из настроек; без настроек (тесты) это месяц.
+        var kind = settings?.Current.DefaultPeriodKind ?? PeriodKind.Month;
+
         _anchor = clock.Today;
-        _current = Period.Containing(PeriodKind.Month, _anchor);
+        _current = Period.Containing(kind, _anchor);
 
         PreviousCommand = new RelayCommand(GoPrevious);
         NextCommand = new RelayCommand(GoNext, () => CanGoNext);
