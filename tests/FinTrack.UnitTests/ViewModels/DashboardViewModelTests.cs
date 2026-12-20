@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using FinTrack.Application.Services;
 using FinTrack.Domain.Entities;
 using FinTrack.Domain.Enums;
+using FinTrack.Domain.Forecasting;
 using FinTrack.UnitTests.Fakes;
 using FinTrack.Wpf.ViewModels;
 using FinTrack.Wpf.ViewModels.Dashboard;
@@ -120,6 +121,45 @@ public class DashboardViewModelTests
         Assert.True(dashboard.Investments.IsProfit);
     }
 
+    [Fact]
+    public async Task HistoryForecastAndGoalsWidgets_LoadDataOnCreation()
+    {
+        _factory.Data.Accounts.Add(new Account
+        {
+            Id = 1,
+            Name = "Карта",
+            Type = AccountType.Debit,
+            InitialBalance = 500m
+        });
+        _factory.Data.Categories.Add(new Category
+        {
+            Id = 10,
+            Name = "Питание",
+            Kind = CategoryKind.Expense,
+            Color = "#2F5FD0"
+        });
+        _factory.Data.Transactions.Add(new Transaction
+        {
+            Id = 1,
+            Date = new DateOnly(2026, 10, 10),
+            Type = TransactionType.Expense,
+            Amount = 300m,
+            AccountId = 1,
+            CategoryId = 10
+        });
+
+        var dashboard = CreateDashboard();
+        await Task.WhenAll(
+            Settle(dashboard.NetWorthHistory.LoadCommand),
+            Settle(dashboard.Forecast.LoadCommand),
+            Settle(dashboard.Goals.LoadCommand));
+
+        Assert.True(dashboard.NetWorthHistory.HasData);
+        Assert.True(dashboard.Forecast.HasData);
+        Assert.Equal(300m, dashboard.Forecast.Total);
+        Assert.False(dashboard.Goals.HasData);
+    }
+
     private DashboardViewModel CreateDashboard()
     {
         var clock = new FixedClock();
@@ -131,6 +171,9 @@ public class DashboardViewModelTests
             new AccountsWidgetViewModel(new AccountService(_factory, _messenger), _messenger),
             new RecentTransactionsWidgetViewModel(new TransactionService(_factory, _messenger), clock, _messenger),
             new InvestmentsWidgetViewModel(new PortfolioService(_factory, _messenger), _messenger),
+            new NetWorthHistoryWidgetViewModel(new NetWorthService(_factory), _period, clock, _messenger),
+            new ForecastWidgetViewModel(new ForecastService(_factory, new AverageForecastStrategy()), clock, _messenger),
+            new GoalsWidgetViewModel(new GoalService(_factory, _messenger), clock, _messenger),
             _dialogs);
     }
 
