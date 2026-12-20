@@ -1,0 +1,66 @@
+﻿<UserControl x:Class="FinTrack.Wpf.Views.GoalEditView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel MinWidth="380">
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Название"/>
+        <TextBox Margin="0,0,0,20"
+                 Style="{StaticResource FormTextBoxStyle}"
+                 Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Целевая сумма, ₽"/>
+        <TextBox Margin="0,0,0,20"
+                 Style="{StaticResource FormTextBoxStyle}"
+                 Text="{Binding TargetText, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Срок"/>
+        <DatePicker Margin="0,0,0,20"
+                    SelectedDate="{Binding Deadline}"
+                    Style="{StaticResource DatePickerStyle}"/>
+
+        <!-- Привязка выбирается при создании цели -->
+        <StackPanel Visibility="{Binding IsBindingEditable, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Откуда считать прогресс"/>
+            <Border HorizontalAlignment="Left" Style="{StaticResource SegmentedPanelStyle}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Content="Счёт"
+                                 IsChecked="{Binding IsAccountBinding}"
+                                 Style="{StaticResource SegmentButtonStyle}"/>
+                    <RadioButton Content="Портфель"
+                                 IsChecked="{Binding IsPortfolioBinding}"
+                                 Style="{StaticResource SegmentButtonStyle}"/>
+                </StackPanel>
+            </Border>
+
+            <ComboBox Margin="0,12,0,8"
+                      DisplayMemberPath="Name"
+                      ItemsSource="{Binding AccountOptions}"
+                      SelectedValue="{Binding AccountId}"
+                      SelectedValuePath="Id"
+                      Style="{StaticResource ComboBoxStyle}"
+                      Visibility="{Binding ShowAccountPicker, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+            <TextBlock Margin="0,0,0,8"
+                       Style="{StaticResource CaptionStyle}"
+                       Text="Нет накопительных счетов и вкладов. Создайте их на экране «Счета»."
+                       TextWrapping="Wrap"
+                       Visibility="{Binding ShowNoAccountsHint, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+            <ComboBox Margin="0,12,0,8"
+                      DisplayMemberPath="Name"
+                      ItemsSource="{Binding PortfolioOptions}"
+                      SelectedValue="{Binding PortfolioId}"
+                      SelectedValuePath="Id"
+                      Style="{StaticResource ComboBoxStyle}"
+                      Visibility="{Binding ShowPortfolioPicker, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+            <TextBlock Margin="0,0,0,8"
+                       Style="{StaticResource CaptionStyle}"
+                       Text="Портфелей пока нет. Создайте его на экране «Инвестиции»."
+                       TextWrapping="Wrap"
+                       Visibility="{Binding ShowNoPortfoliosHint, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+        </StackPanel>
+
+        <!-- При изменении привязка только показывается -->
+        <TextBlock Style="{StaticResource BodyStyle}"
+                   Text="{Binding BindingCaption}"
+                   Visibility="{Binding IsEditing, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+    </StackPanel>
+</UserControl>

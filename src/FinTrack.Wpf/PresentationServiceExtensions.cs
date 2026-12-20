@@ -39,6 +39,7 @@ public static class PresentationServiceExtensions
         services.AddTransient<PositionEditViewModel>();
         services.AddTransient<PriceEditViewModel>();
         services.AddTransient<DealEditViewModel>();
+        services.AddTransient<GoalEditViewModel>();
 
         services.AddTransient<InvestmentsWidgetViewModel>();
 
