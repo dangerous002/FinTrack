@@ -63,4 +63,8 @@
         <views:GoalsView/>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type vm:AnalyticsViewModel}">
+        <views:AnalyticsView/>
+    </DataTemplate>
+
 </ResourceDictionary>

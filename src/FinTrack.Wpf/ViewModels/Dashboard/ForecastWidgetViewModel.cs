@@ -83,10 +83,14 @@ public sealed class ForecastWidgetViewModel : ReloadableViewModel
             Total = forecast.Total;
             Items = forecast.Items.Take(ItemsCount).ToList();
             HasData = forecast.Total > 0m;
-            MonthText = $"на {MonthNames[forecast.Month.Month - 1]} {forecast.Month.Year}";
+            MonthText = MonthText = FormatMonth(forecast.Month);
             ChangeText = forecast.ChangePercent is { } percent
                 ? $"{TextFormats.Percent(percent)} {TextFormats.ComparedToPrevious(PeriodKind.Month)}"
                 : string.Empty;
         };
     }
+
+    /// <summary>«на декабрь 2026».</summary>
+    internal static string FormatMonth(DateOnly month)
+        => $"на {MonthNames[month.Month - 1]} {month.Year}";
 }
