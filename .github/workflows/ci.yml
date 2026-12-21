@@ -24,12 +24,28 @@ jobs:
         run: dotnet build --no-restore -c Release
 
       - name: Test
-        run: dotnet test --no-build -c Release --collect:"XPlat Code Coverage" --results-directory ./TestResults
+        run: dotnet test --no-build -c Release --collect:"XPlat Code Coverage" --settings coverage.runsettings --results-directory ./TestResults
+
+      - name: Coverage report
+        if: always()
+        run: |
+          dotnet tool restore
+          dotnet reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:"TestResults/report" -reporttypes:"Html;TextSummary;JsonSummary;MarkdownSummaryGithub"
+          Get-Content TestResults/report/SummaryGithub.md >> $env:GITHUB_STEP_SUMMARY
+        shell: pwsh
+
+      - name: Check coverage threshold
+        shell: pwsh
+        run: |
+          $summary = Get-Content TestResults/report/Summary.json -Raw | ConvertFrom-Json
+          $coverage = [double]$summary.summary.linecoverage
+          Write-Host "Line coverage of Domain + Application: $coverage % (minimum 70 %)"
+          if ($coverage -lt 70) { throw "Coverage $coverage % is below the 70 % required by TZ 4.5.4" }
 
       - name: Upload coverage
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage
-          path: TestResults/**/coverage.cobertura.xml
+          path: TestResults/report/**
           if-no-files-found: ignore
