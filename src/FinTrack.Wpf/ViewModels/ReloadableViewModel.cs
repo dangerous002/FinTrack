@@ -1,7 +1,8 @@
-﻿using System.IO;
-using CommunityToolkit.Mvvm.Input;
+﻿using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using FinTrack.Application.Messages;
+using System.Diagnostics;
+using System.IO;
 
 namespace FinTrack.Wpf.ViewModels;
 
@@ -46,6 +47,7 @@ public abstract class ReloadableViewModel : ViewModelBase
     private async Task ReloadAsync()
     {
         var version = ++_loadVersion;
+        var stopwatch = Stopwatch.StartNew();
 
         Action apply;
         try
@@ -60,6 +62,11 @@ public abstract class ReloadableViewModel : ViewModelBase
         }
 
         if (version == _loadVersion)
+        {
             apply();
+
+            // Время до готовых данных на экране; устаревшие загрузки не измеряем.
+            _messenger?.Send(new LoadMeasured(GetType().Name, stopwatch.Elapsed));
+        }
     }
 }
