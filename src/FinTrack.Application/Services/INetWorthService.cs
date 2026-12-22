@@ -7,7 +7,7 @@ public interface INetWorthService
 {
     /// <summary>
     /// Чистый капитал на конец периода (для текущего периода — на <paramref name="today"/>)
-    /// и изменение к концу прошлого периода (правило 12: остатки активных счетов плюс стоимость портфелей).
+    /// и изменение к концу прошлого периода (правило 12: остатки активных счетов плюс стоимость портфелей и имущества)
     /// </summary>
     Task<NetWorthDto> GetNetWorthAsync(Period period, DateOnly today, CancellationToken cancellationToken = default);
 

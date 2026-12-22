@@ -6,7 +6,7 @@ using FinTrack.UnitTests.Fakes;
 
 namespace FinTrack.UnitTests.Application;
 
-// Правило 12: остатки счетов плюс стоимость портфелей (имущество добавится в неделе 7).
+// Правило 12: остатки счетов плюс стоимость портфелей (имущество проверяется в NetWorthServiceAssetTests).
 public class NetWorthServiceTests
 {
     private static readonly Period November = Period.Containing(PeriodKind.Month, new DateOnly(2026, 11, 1));

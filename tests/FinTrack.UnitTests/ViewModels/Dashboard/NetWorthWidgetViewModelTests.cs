@@ -134,6 +134,54 @@ public class NetWorthWidgetViewModelTests
         Assert.Equal(1000m, widget.Value);
     }
 
+    [Fact]
+    public async Task Load_WithAssets_BreakdownShowsAssets()
+    {
+        AddAsset();
+
+        var widget = await CreateWidgetAsync();
+
+        Assert.Equal("Счета 500,00\u00A0₽ · Имущество 750,00\u00A0₽", widget.BreakdownText);
+        Assert.Equal(1250m, widget.Value);
+    }
+
+    [Fact]
+    public async Task Load_WithInvestmentsAndAssets_BreakdownShowsAllParts()
+    {
+        AddInvestment();
+        AddAsset();
+
+        var widget = await CreateWidgetAsync();
+
+        Assert.Equal(
+            "Счета 700,00\u00A0₽ · Инвестиции 300,00\u00A0₽ · Имущество 750,00\u00A0₽",
+            widget.BreakdownText);
+        Assert.Equal(1750m, widget.Value);
+    }
+
+    [Fact]
+    public async Task AssetsChanged_Reloads()
+    {
+        var widget = await CreateWidgetAsync();
+        Assert.Equal(500m, widget.Value);
+
+        AddAsset();
+        _messenger.Send(new AssetsChanged());
+        await Settle(widget);
+
+        Assert.Equal(1250m, widget.Value);
+    }
+
+    private void AddAsset()
+        => _factory.Data.Assets.Add(new Asset
+        {
+            Id = 1,
+            Name = "Ноутбук",
+            Group = AssetGroup.Electronics,
+            PurchasePrice = 700m,
+            ExtraCosts = 50m,
+            Status = AssetStatus.InStock
+        });
     private void AddInvestment()
     {
         _factory.Data.Accounts.Add(new Account

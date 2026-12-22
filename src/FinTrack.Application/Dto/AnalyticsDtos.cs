@@ -23,12 +23,14 @@ public sealed record MonthlyTotalsDto(DateOnly Month, decimal Income, decimal Ex
 /// <summary>Чистый капитал: значение, изменение в рублях и в процентах к прошлому периоду.</summary>
 /// <param name="AccountsValue">Часть капитала в остатках активных счетов.</param>
 /// <param name="PortfoliosValue">Часть капитала в стоимости портфелей.</param>
+/// <param name="AssetsValue">Часть капитала в стоимости имущества («На складе» и «В продаже»).</param>
 public sealed record NetWorthDto(
     decimal Value,
     decimal Change,
     decimal? ChangePercent,
     decimal AccountsValue = 0m,
-    decimal PortfoliosValue = 0m);
+    decimal PortfoliosValue = 0m,
+    decimal AssetsValue = 0m);
 
 /// <summary>Чистый капитал на конец месяца (<paramref name="Month"/> — первый день месяца).</summary>
 public sealed record NetWorthPointDto(DateOnly Month, decimal Value);

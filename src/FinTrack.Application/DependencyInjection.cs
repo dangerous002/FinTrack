@@ -19,6 +19,7 @@ public static class DependencyInjection
         services.AddTransient<IDealService, DealService>();
         services.AddTransient<IPortfolioService, PortfolioService>();
         services.AddTransient<IGoalService, GoalService>();
+        services.AddTransient<IAssetService, AssetService>();
         services.AddTransient<IForecastStrategy, AverageForecastStrategy>();
         services.AddTransient<IForecastService, ForecastService>();
         services.AddTransient<DemoDataSeeder>();
