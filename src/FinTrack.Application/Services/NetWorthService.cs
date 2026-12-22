@@ -28,7 +28,8 @@ public sealed class NetWorthService(IUnitOfWorkFactory unitOfWorkFactory) : INet
             current.Total - previous.Total,
             TrendCalculator.PercentChange(previous.Total, current.Total),
             current.Accounts,
-            current.Portfolios);
+            current.Portfolios,
+            current.Assets);
     }
 
     public async Task<IReadOnlyList<NetWorthPointDto>> GetHistoryAsync(
@@ -68,14 +69,17 @@ public sealed class NetWorthService(IUnitOfWorkFactory unitOfWorkFactory) : INet
         // Архивные позиции тоже нужны: сейчас они нулевые, но в прошлом могли стоить денег.
         var positions = (await unitOfWork.Positions.ListAsync(cancellationToken)).ToList();
 
-        return new Snapshot(accounts, transactions, deals, positions);
+        // Проданное имущество тоже нужно: до даты продажи оно входило в капитал.
+        var assets = (await unitOfWork.Assets.ListAsync(cancellationToken)).ToList();
+
+        return new Snapshot(accounts, transactions, deals, positions, assets);
     }
 
     private static DateOnly Min(DateOnly a, DateOnly b) => a <= b ? a : b;
 
-    private readonly record struct CapitalParts(decimal Accounts, decimal Portfolios)
+    private readonly record struct CapitalParts(decimal Accounts, decimal Portfolios, decimal Assets)
     {
-        public decimal Total => Accounts + Portfolios;
+        public decimal Total => Accounts + Portfolios + Assets;
     }
 
     /// <summary>Все данные, загруженные один раз; значение капитала считается для любой даты без новых запросов.</summary>
@@ -83,7 +87,8 @@ public sealed class NetWorthService(IUnitOfWorkFactory unitOfWorkFactory) : INet
         List<Account> accounts,
         List<Transaction> transactions,
         List<Deal> deals,
-        List<Position> positions)
+        List<Position> positions,
+        List<Asset> assets)
     {
         private readonly ILookup<int, Deal> _dealsByPosition = deals.ToLookup(d => d.PositionId);
 
@@ -95,7 +100,10 @@ public sealed class NetWorthService(IUnitOfWorkFactory unitOfWorkFactory) : INet
             var portfoliosValue = positions.Sum(p =>
                 PositionCalculator.Calculate(p.CurrentPrice, _dealsByPosition[p.Id].Where(d => d.Date <= asOf)).Value);
 
-            return new CapitalParts(accountsValue, portfoliosValue);
+            // Даты покупки у имущества нет: оно считается всегда, пока не продано (упрощение, см. decisions.md).
+            var assetsValue = assets.Sum(a => AssetCalculator.ValueAt(a, asOf));
+
+            return new CapitalParts(accountsValue, portfoliosValue, assetsValue);
         }
     }
 }

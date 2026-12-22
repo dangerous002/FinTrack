@@ -33,6 +33,9 @@ public sealed class NetWorthWidgetViewModel : ReloadableViewModel
         // Сделки и цены меняют стоимость портфелей, а значит и капитал.
         ReloadOn<InvestmentsChanged>(messenger);
 
+        // Создание, продажа и удаление имущества меняют капитал.
+        ReloadOn<AssetsChanged>(messenger);
+
         LoadCommand.Execute(null);
     }
 
@@ -64,7 +67,7 @@ public sealed class NetWorthWidgetViewModel : ReloadableViewModel
         private set => SetProperty(ref _trendText, value);
     }
 
-    /// <summary>«Счета 700,00 ₽ · Инвестиции 300,00 ₽»; без инвестиций — только счета.</summary>
+    /// <summary>«Счета … · Инвестиции … · Имущество …»; показываются только непустые части, счета всегда.</summary>
     public string BreakdownText
     {
         get => _breakdownText;
@@ -85,9 +88,13 @@ public sealed class NetWorthWidgetViewModel : ReloadableViewModel
                 ? $"{TextFormats.Percent(percent)} {TextFormats.ComparedToPrevious(period.Kind)}"
                 : string.Empty;
 
-            BreakdownText = result.PortfoliosValue == 0m
-                ? $"Счета {FormatMoney(result.AccountsValue)}"
-                : $"Счета {FormatMoney(result.AccountsValue)} · Инвестиции {FormatMoney(result.PortfoliosValue)}";
+            var parts = new List<string> { $"Счета {FormatMoney(result.AccountsValue)}" };
+            if (result.PortfoliosValue != 0m)
+                parts.Add($"Инвестиции {FormatMoney(result.PortfoliosValue)}");
+            if (result.AssetsValue != 0m)
+                parts.Add($"Имущество {FormatMoney(result.AssetsValue)}");
+
+            BreakdownText = string.Join(" · ", parts);
         };
     }
 
