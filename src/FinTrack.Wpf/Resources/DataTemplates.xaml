@@ -63,6 +63,10 @@
         <views:GoalsView/>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type vm:AssetsViewModel}">
+        <views:AssetsView/>
+    </DataTemplate>
+
     <DataTemplate DataType="{x:Type vm:AnalyticsViewModel}">
         <views:AnalyticsView/>
     </DataTemplate>
