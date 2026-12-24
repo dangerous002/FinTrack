@@ -377,6 +377,7 @@
         <Setter Property="Height" Value="40"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="CalendarStyle" Value="{StaticResource AppCalendarStyle}"/>
+        <Setter Property="Validation.ErrorTemplate" Value="{StaticResource FieldErrorTemplate}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="DatePicker">

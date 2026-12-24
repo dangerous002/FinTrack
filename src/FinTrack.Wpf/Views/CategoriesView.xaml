@@ -33,9 +33,12 @@
             <StackPanel Margin="24">
 
                 <!-- Пустой список -->
-                <TextBlock Style="{StaticResource BodyStyle}" Text="Категорий пока нет. Нажмите «+ Категория».">
-                    <TextBlock.Resources>
-                        <Style TargetType="TextBlock" BasedOn="{StaticResource BodyStyle}">
+                <controls:EmptyState Title="Категорий пока нет"
+                                     Message="Категории показывают, на что уходят деньги и откуда они приходят."
+                                     ActionText="+ Категория"
+                                     ActionCommand="{Binding AddCommand}">
+                    <controls:EmptyState.Style>
+                        <Style TargetType="controls:EmptyState">
                             <Setter Property="Visibility" Value="Collapsed"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Groups.Count}" Value="0">
@@ -43,8 +46,8 @@
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </TextBlock.Resources>
-                </TextBlock>
+                    </controls:EmptyState.Style>
+                </controls:EmptyState>
 
                 <!-- Две группы: «Расходы» и «Доходы» -->
                 <ItemsControl ItemsSource="{Binding Groups}">

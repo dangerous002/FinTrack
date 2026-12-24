@@ -199,23 +199,7 @@
 
     <!-- Поле формы: как InputTextBoxStyle + красная рамка и текст ошибки под полем -->
     <Style x:Key="FormTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource InputTextBoxStyle}">
-        <Setter Property="Validation.ErrorTemplate">
-            <Setter.Value>
-                <ControlTemplate>
-                    <StackPanel>
-                        <Border BorderBrush="{DynamicResource ExpenseBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8">
-                            <AdornedElementPlaceholder x:Name="Placeholder"/>
-                        </Border>
-                        <TextBlock Margin="2,2,0,0"
-                                   FontSize="12"
-                                   Foreground="{DynamicResource ExpenseBrush}"
-                                   Text="{Binding ElementName=Placeholder, Path=AdornedElement.(Validation.Errors)[0].ErrorContent}"/>
-                    </StackPanel>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Validation.ErrorTemplate" Value="{StaticResource FieldErrorTemplate}"/>
     </Style>
 
     <!-- Кнопка-ссылка: «Архивировать», «Удалить» -->
@@ -339,6 +323,7 @@
         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}"/>
         <Setter Property="Height" Value="40"/>
+        <Setter Property="Validation.ErrorTemplate" Value="{StaticResource FieldErrorTemplate}"/>
         <Setter Property="MaxDropDownHeight" Value="320"/>
         <Setter Property="ItemContainerStyle" Value="{StaticResource ComboBoxItemStyle}"/>
         <Setter Property="Template">
