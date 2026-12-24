@@ -10,7 +10,9 @@ public class SettingsViewModelTests
     private readonly FakeSettingsService _settings = new();
     private readonly FakeDialogService _dialogs = new();
 
-    private SettingsViewModel Create() => new(_settings, _dialogs);
+    private readonly FakeThemeService _theme = new();
+
+    private SettingsViewModel Create() => new(_settings, _dialogs, _theme);
 
     [Fact]
     public void Title_IsSettings()
@@ -96,5 +98,81 @@ public class SettingsViewModelTests
 
         Assert.Contains(nameof(SettingsViewModel.IsQuarter), raised);
         Assert.Contains(nameof(SettingsViewModel.IsMonth), raised);
+    }
+
+
+    // ---------- Тема ----------
+
+    [Fact]
+    public void Initially_ShowsSavedTheme()
+    {
+        _settings.Save(new AppSettings(PeriodKind.Month, AppTheme.Dark));
+
+        var viewModel = Create();
+
+        Assert.True(viewModel.IsDarkTheme);
+        Assert.False(viewModel.IsLightTheme);
+    }
+
+    [Fact]
+    public void SelectTheme_SavesAppliesAndUpdatesFlags()
+    {
+        var viewModel = Create();
+
+        viewModel.SelectThemeCommand.Execute(AppTheme.Dark);
+
+        Assert.Equal(AppTheme.Dark, _settings.Current.Theme);
+        Assert.Equal([AppTheme.Dark], _theme.Applied);
+        Assert.True(viewModel.IsDarkTheme);
+        Assert.False(viewModel.IsLightTheme);
+    }
+
+    [Fact]
+    public void SelectTheme_KeepsOtherSettings()
+    {
+        _settings.Save(new AppSettings(PeriodKind.Year, AppTheme.Light));
+        var viewModel = Create();
+
+        viewModel.SelectThemeCommand.Execute(AppTheme.Dark);
+
+        Assert.Equal(PeriodKind.Year, _settings.Current.DefaultPeriodKind);
+    }
+
+    [Fact]
+    public void SelectTheme_SameTheme_DoesNotSaveOrApply()
+    {
+        var viewModel = Create();
+        var before = _settings.SaveCount;
+
+        viewModel.SelectThemeCommand.Execute(AppTheme.Light);
+
+        Assert.Equal(before, _settings.SaveCount);
+        Assert.Empty(_theme.Applied);
+    }
+
+    [Fact]
+    public void SelectTheme_SaveFails_ShowsErrorAndDoesNotApply()
+    {
+        _settings.SaveError = new IOException("диск только для чтения");
+        var viewModel = Create();
+
+        viewModel.SelectThemeCommand.Execute(AppTheme.Dark);
+
+        Assert.Equal([SettingsViewModel.SaveFailedMessage], _dialogs.Errors);
+        Assert.True(viewModel.IsLightTheme);
+        Assert.Empty(_theme.Applied);
+    }
+
+    [Fact]
+    public void SelectTheme_RaisesPropertyChanged()
+    {
+        var viewModel = Create();
+        var raised = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        viewModel.SelectThemeCommand.Execute(AppTheme.Dark);
+
+        Assert.Contains(nameof(SettingsViewModel.IsDarkTheme), raised);
+        Assert.Contains(nameof(SettingsViewModel.IsLightTheme), raised);
     }
 }

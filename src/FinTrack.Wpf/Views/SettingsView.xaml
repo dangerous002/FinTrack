@@ -30,6 +30,35 @@
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="24" MaxWidth="720" HorizontalAlignment="Left">
 
+                <!-- Оформление -->
+                <Border Margin="0,0,0,16" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource WidgetTitleStyle}" Text="Оформление"/>
+                        <TextBlock Margin="0,4,0,12"
+                                   Style="{StaticResource CaptionStyle}"
+                                   Text="Тема применяется сразу и запоминается."
+                                   TextWrapping="Wrap"/>
+
+                        <Border HorizontalAlignment="Left"
+                                Padding="3"
+                                Background="{DynamicResource AppBackgroundBrush}"
+                                CornerRadius="10">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource SegmentButtonStyle}"
+                                             Content="Светлая"
+                                             IsChecked="{Binding IsLightTheme, Mode=OneWay}"
+                                             Command="{Binding SelectThemeCommand}"
+                                             CommandParameter="{x:Static enums:AppTheme.Light}"/>
+                                <RadioButton Style="{StaticResource SegmentButtonStyle}"
+                                             Content="Тёмная"
+                                             IsChecked="{Binding IsDarkTheme, Mode=OneWay}"
+                                             Command="{Binding SelectThemeCommand}"
+                                             CommandParameter="{x:Static enums:AppTheme.Dark}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
                 <!-- Период по умолчанию -->
                 <Border Margin="0,0,0,16" Style="{StaticResource CardStyle}">
                     <StackPanel>
