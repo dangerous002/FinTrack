@@ -10,7 +10,9 @@ namespace FinTrack.Wpf.Charts;
 /// </summary>
 public static class ChartTheme
 {
-    private sealed record Palette(SKColor Income, SKColor Expense, SKColor Trend, SKColor Text, SKColor Grid, SKColor NetWorth)
+    private sealed record Palette(
+        SKColor Income, SKColor Expense, SKColor Trend, SKColor Text, SKColor Grid, SKColor NetWorth,
+        SKColor Legend, SKColor TooltipText, SKColor TooltipBackground)
     {
         public static readonly Palette Light = new(
             SKColor.Parse("#1B7F4B"),
@@ -18,7 +20,10 @@ public static class ChartTheme
             SKColor.Parse("#C25A00"),
             SKColor.Parse("#5F6A7D"),
             SKColor.Parse("#E1E5EC"),
-            SKColor.Parse("#2F5FD0"));
+            SKColor.Parse("#2F5FD0"),
+            SKColor.Parse("#44505F"),
+            SKColor.Parse("#1B2330"),
+            SKColor.Parse("#E1E5EC"));
     }
 
     // Подменяется целиком одним присваиванием, поэтому читать можно из любого потока.
@@ -51,7 +56,10 @@ public static class ChartTheme
             Read(app, "TrendBrush", light.Trend),
             Read(app, "TextMutedBrush", light.Text),
             Read(app, "BorderBrush", light.Grid),
-            Read(app, "AccentBrush", light.NetWorth));
+            Read(app, "AccentBrush", light.NetWorth),
+            Read(app, "TextSecondaryBrush", light.Legend),
+            Read(app, "TextPrimaryBrush", light.TooltipText),
+            Read(app, "BorderBrush", light.TooltipBackground));
     }
 
     /// <summary>Цвет WPF → цвет SkiaSharp.</summary>
@@ -62,6 +70,13 @@ public static class ChartTheme
     public static SolidColorPaint Fill(SKColor color) => new(color);
 
     public static SolidColorPaint Line(SKColor color, float width) => new(color, width);
+
+    // Для самих диаграмм (не для серий): каждая диаграмма получает свой экземпляр.
+    public static SolidColorPaint CreateLegendTextPaint() => Fill(_palette.Legend);
+
+    public static SolidColorPaint CreateTooltipTextPaint() => Fill(_palette.TooltipText);
+
+    public static SolidColorPaint CreateTooltipBackgroundPaint() => Fill(_palette.TooltipBackground);
 
     private static SKColor Read(System.Windows.Application app, string key, SKColor fallback)
         => app.TryFindResource(key) is System.Windows.Media.SolidColorBrush brush

@@ -23,4 +23,16 @@ public class ChartThemeTests
 
         Assert.Equal(new SKColor(0x1B, 0x7F, 0x4B, 0x80), ChartTheme.ToSkColor(color));
     }
+
+    [Fact]
+    public void ChartPaints_AreNewInstancesWithThemeColors()
+    {
+        ChartTheme.Refresh();
+
+        var first = ChartTheme.CreateLegendTextPaint();
+        var second = ChartTheme.CreateLegendTextPaint();
+
+        Assert.NotSame(first, second);          // одну краску нельзя отдавать двум диаграммам
+        Assert.Equal(SKColor.Parse("#44505F"), first.Color);
+    }
 }

@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:FinTrack.Wpf.Controls"
-             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF">
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:charts="clr-namespace:FinTrack.Wpf.Charts">
     <UserControl.Resources>
         <!-- «Нет данных»: показывается, когда у виджета HasData = false -->
         <Style x:Key="NoDataMessageStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionStyle}">
@@ -168,6 +169,7 @@
                                           Width="160"
                                           Height="160"
                                           VerticalAlignment="Top"
+                                          charts:ChartStyling.Themed="True"
                                           Series="{Binding Series}"/>
 
                             <ItemsControl Grid.Column="1"
@@ -259,7 +261,8 @@
                                             Series="{Binding Series}"
                                             XAxes="{Binding XAxes}"
                                             YAxes="{Binding YAxes}"
-                                            Visibility="{Binding HasData, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                            Visibility="{Binding HasData, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                            charts:ChartStyling.Themed="True"/>
 
                         <TextBlock Grid.Row="1" Style="{StaticResource NoDataMessageStyle}"/>
                     </Grid>
@@ -333,7 +336,8 @@
                                             Series="{Binding Series}"
                                             XAxes="{Binding XAxes}"
                                             YAxes="{Binding YAxes}"
-                                            Visibility="{Binding HasData, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                            Visibility="{Binding HasData, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                            charts:ChartStyling.Themed="True"/>
 
                         <TextBlock Grid.Row="1" Style="{StaticResource NoDataMessageStyle}"/>
                     </Grid>
