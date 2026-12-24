@@ -46,6 +46,9 @@ public abstract class EditViewModelBase : ObservableValidator
         if (HasErrors)
             return;
 
+        if (!await ConfirmAsync())
+            return;
+
         try
         {
             await SaveAsync();
@@ -59,4 +62,11 @@ public abstract class EditViewModelBase : ObservableValidator
 
         CloseRequested?.Invoke(this, true);
     }
+
+
+    /// <summary>
+    /// Подтверждение перед необратимым сохранением. По умолчанию форма не спрашивает;
+    /// если вернуть false, форма остаётся открытой и ничего не сохраняется.
+    /// </summary>
+    protected virtual Task<bool> ConfirmAsync() => Task.FromResult(true);
 }

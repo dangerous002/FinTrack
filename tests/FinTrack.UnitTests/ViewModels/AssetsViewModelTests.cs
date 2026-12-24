@@ -324,4 +324,37 @@ public class AssetsViewModelTests
 
         Assert.Single(viewModel.Items);
     }
+
+
+    [Fact]
+    public async Task AddCommand_OpensAssetForm()
+    {
+        var viewModel = Create();
+
+        await viewModel.AddCommand.ExecuteAsync(null);
+
+        Assert.Equal(typeof(AssetEditViewModel), Assert.Single(_dialogs.ShownDialogs));
+    }
+
+    [Fact]
+    public async Task EditCommand_OpensAssetForm()
+    {
+        AddAsset(1, "Ноутбук");
+        var viewModel = await LoadedAsync();
+
+        await viewModel.EditCommand.ExecuteAsync(viewModel.Items.Single());
+
+        Assert.Equal(typeof(AssetEditViewModel), Assert.Single(_dialogs.ShownDialogs));
+    }
+
+    [Fact]
+    public async Task SellCommand_OpensSaleForm()
+    {
+        AddAsset(1, "Ноутбук");
+        var viewModel = await LoadedAsync();
+
+        await viewModel.SellCommand.ExecuteAsync(viewModel.Items.Single());
+
+        Assert.Equal(typeof(SellAssetViewModel), Assert.Single(_dialogs.ShownDialogs));
+    }
 }

@@ -75,4 +75,12 @@
         <views:SettingsView/>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type vm:AssetEditViewModel}">
+        <views:AssetEditView/>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:SellAssetViewModel}">
+        <views:SellAssetView/>
+    </DataTemplate>
+
 </ResourceDictionary>

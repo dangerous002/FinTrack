@@ -46,6 +46,9 @@ public sealed class AssetsViewModel : PageViewModelBase
 
         ToggleForSaleCommand = new AsyncRelayCommand<AssetItem>(ToggleForSaleAsync);
         DeleteCommand = new AsyncRelayCommand<AssetItem>(DeleteAsync);
+        AddCommand = new AsyncRelayCommand(AddAsync);
+        EditCommand = new AsyncRelayCommand<AssetItem>(EditAsync);
+        SellCommand = new AsyncRelayCommand<AssetItem>(SellAsync);
 
         // Название счёта в проданной вещи берётся из счетов.
         ReloadOn<AssetsChanged>(messenger);
@@ -57,6 +60,12 @@ public sealed class AssetsViewModel : PageViewModelBase
     public IAsyncRelayCommand<AssetItem> ToggleForSaleCommand { get; }
 
     public IAsyncRelayCommand<AssetItem> DeleteCommand { get; }
+
+    public IAsyncRelayCommand AddCommand { get; }
+
+    public IAsyncRelayCommand<AssetItem> EditCommand { get; }
+
+    public IAsyncRelayCommand<AssetItem> SellCommand { get; }
 
     public IReadOnlyList<AssetFilterOption<AssetGroup>> GroupFilters => GroupOptions;
 
@@ -155,6 +164,29 @@ public sealed class AssetsViewModel : PageViewModelBase
             .Where(i => _groupFilter.Value is not { } group || i.Asset.Group == group)
             .Where(i => _statusFilter.Value is not { } status || i.Asset.Status == status)
             .ToList();
+    }
+
+    private async Task AddAsync()
+    {
+        // Результат диалога не нужен: после сохранения придёт AssetsChanged.
+        await _dialogs.ShowDialogAsync<AssetEditViewModel>();
+    }
+
+    private async Task EditAsync(AssetItem? item)
+    {
+        if (item is null)
+            return;
+
+        await _dialogs.ShowDialogAsync<AssetEditViewModel>(form => form.Load(item.Asset));
+    }
+
+    private async Task SellAsync(AssetItem? item)
+    {
+        if (item is null)
+            return;
+
+        // После продажи придут AssetsChanged и TransactionsChanged: список и капитал обновятся сами.
+        await _dialogs.ShowDialogAsync<SellAssetViewModel>(form => form.Load(item.Asset));
     }
 
     private async Task ToggleForSaleAsync(AssetItem? item)

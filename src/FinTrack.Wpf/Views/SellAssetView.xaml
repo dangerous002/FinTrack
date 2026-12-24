@@ -1,0 +1,45 @@
+﻿<UserControl x:Class="FinTrack.Wpf.Views.SellAssetView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel MinWidth="380">
+        <TextBlock FontWeight="SemiBold"
+                   Style="{StaticResource BodyStyle}"
+                   Text="{Binding AssetCaption}"/>
+        <TextBlock Margin="0,2,0,20"
+                   Style="{StaticResource CaptionStyle}"
+                   Text="{Binding CostCaption}"/>
+
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Цена продажи, ₽"/>
+        <TextBox Margin="0,0,0,6"
+                 Style="{StaticResource FormTextBoxStyle}"
+                 Text="{Binding PriceText, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBlock Margin="0,0,0,20"
+                   MinHeight="18"
+                   Style="{StaticResource CaptionStyle}"
+                   Text="{Binding ProfitHintText}"/>
+
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Дата продажи"/>
+        <DatePicker Margin="0,0,0,20"
+                    DisplayDateEnd="{Binding MaxDate, Mode=OneWay}"
+                    SelectedDate="{Binding Date}"
+                    Style="{StaticResource DatePickerStyle}"/>
+
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Зачислить на счёт"/>
+        <ComboBox Margin="0,0,0,8"
+                  DisplayMemberPath="Name"
+                  ItemsSource="{Binding AccountOptions}"
+                  SelectedValue="{Binding AccountId}"
+                  SelectedValuePath="Id"
+                  Style="{StaticResource ComboBoxStyle}"/>
+        <TextBlock Margin="0,0,0,8"
+                   Style="{StaticResource CaptionStyle}"
+                   Text="Нет дебетовых счетов. Создайте счёт на экране «Счета»."
+                   TextWrapping="Wrap"
+                   Visibility="{Binding ShowNoAccountsHint, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+        <TextBlock Margin="0,12,0,0"
+                   Style="{StaticResource CaptionStyle}"
+                   Text="Продажа необратима: имущество станет проданным, а сумма появится на счёте как доход «Продажа имущества»."
+                   TextWrapping="Wrap"/>
+    </StackPanel>
+</UserControl>

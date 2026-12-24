@@ -37,12 +37,16 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Шапка: заголовок (кнопка «+ Имущество» появится вместе с формой) -->
+        <!-- Шапка: заголовок и «+ Имущество» -->
         <Border Grid.Row="0" Style="{StaticResource HeaderBarStyle}">
             <Grid>
                 <TextBlock VerticalAlignment="Center"
                            Style="{StaticResource ScreenTitleStyle}"
                            Text="{Binding Title}"/>
+                <Button HorizontalAlignment="Right"
+                        Command="{Binding AddCommand}"
+                        Content="+ Имущество"
+                        Style="{StaticResource PrimaryButtonStyle}"/>
             </Grid>
         </Border>
 
@@ -119,6 +123,14 @@
                                                        VerticalAlignment="Center"
                                                        Style="{StaticResource AssetStatusStyle}"
                                                        Text="{Binding StatusText}"/>
+                                            <Button Margin="8,0,0,0"
+                                                    VerticalAlignment="Center"
+                                                    AutomationProperties.Name="{Binding Name, StringFormat='Изменить {0}'}"
+                                                    Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType={x:Type views:AssetsView}}}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="&#xE70F;"
+                                                    Style="{StaticResource IconButtonStyle}"
+                                                    Visibility="{Binding CanChange, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                                         </StackPanel>
 
                                         <StackPanel Margin="0,4,0,0" Orientation="Horizontal">
@@ -150,11 +162,18 @@
                                                     HorizontalAlignment="Right"
                                                     Orientation="Horizontal"
                                                     Visibility="{Binding CanChange, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                            <Button Command="{Binding DataContext.ToggleForSaleCommand, RelativeSource={RelativeSource AncestorType={x:Type views:AssetsView}}}"
+                                            <Button Command="{Binding DataContext.SellCommand, RelativeSource={RelativeSource AncestorType={x:Type views:AssetsView}}}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="Продать"
+                                                    Style="{StaticResource SecondaryButtonStyle}"/>
+                                            <Button Margin="16,0,0,0"
+                                                    VerticalAlignment="Center"
+                                                    Command="{Binding DataContext.ToggleForSaleCommand, RelativeSource={RelativeSource AncestorType={x:Type views:AssetsView}}}"
                                                     CommandParameter="{Binding}"
                                                     Content="{Binding ToggleText}"
                                                     Style="{StaticResource LinkButtonStyle}"/>
                                             <Button Margin="16,0,0,0"
+                                                    VerticalAlignment="Center"
                                                     Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType={x:Type views:AssetsView}}}"
                                                     CommandParameter="{Binding}"
                                                     Content="Удалить"
