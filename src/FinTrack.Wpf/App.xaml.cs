@@ -8,6 +8,7 @@ using FinTrack.Wpf.Services;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 using System.Windows.Markup;
+using FinTrack.Application.Settings;
 
 namespace FinTrack.Wpf;
 
@@ -38,6 +39,11 @@ public partial class App : System.Windows.Application
             _services.GetRequiredService<LoadErrorReporter>();
 
             _services.GetRequiredService<LoadTimingLogger>();
+
+
+            // Сохранённая тема применяется до показа окна, чтобы оно не мигнуло светлым.
+            var settings = _services.GetRequiredService<ISettingsService>();
+            _services.GetRequiredService<IThemeService>().Apply(settings.Current.Theme);
 
             var dialogs = _services.GetRequiredService<IDialogService>();
             new GlobalExceptionHandler(dialogs.ShowError, logger).Attach(Dispatcher);
