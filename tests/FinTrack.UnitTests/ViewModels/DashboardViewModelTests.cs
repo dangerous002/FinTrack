@@ -174,7 +174,8 @@ public class DashboardViewModelTests
             new NetWorthHistoryWidgetViewModel(new NetWorthService(_factory), _period, clock, _messenger),
             new ForecastWidgetViewModel(new ForecastService(_factory, new AverageForecastStrategy()), clock, _messenger),
             new GoalsWidgetViewModel(new GoalService(_factory, _messenger), clock, _messenger),
-            _dialogs);
+            _dialogs,
+            new AssetsWidgetViewModel(new AssetService(_factory, _messenger), _messenger));
     }
 
     private static Task Settle(IAsyncRelayCommand command)

@@ -13,7 +13,8 @@ public sealed class DemoDataSeeder(
     ICategoryService categoryService,
     ITransactionService transactionService,
     IPortfolioService portfolioService,
-    IDealService dealService)
+    IDealService dealService,
+    IAssetService? assetService = null)
 {
     private const int LargeMonthsCount = 36;
     public const int LargeOperationsCount = 10_000;
@@ -96,6 +97,8 @@ public sealed class DemoDataSeeder(
 
         await SeedInvestmentsAsync(today, broker.Id, cancellationToken);
 
+        await SeedAssetsAsync(today, card.Id, cancellationToken);
+
         return requests.Count;
     }
 
@@ -167,7 +170,35 @@ public sealed class DemoDataSeeder(
 
         await SeedInvestmentsAsync(today, broker.Id, cancellationToken);
 
+        await SeedAssetsAsync(today, card.Id, cancellationToken);
+
         return requests.Count;
+    }
+
+    /// <summary>
+    /// Имущество для демонстрации: на складе, в продаже и две проданные вещи (с прибылью и с убытком).
+    /// Продажа зачисляет деньги на карту, как и обычная продажа в приложении.
+    /// </summary>
+    private async Task SeedAssetsAsync(DateOnly today, int accountId, CancellationToken cancellationToken)
+    {
+        if (assetService is null)
+            return;
+
+        async Task<int> AddAsync(string name, AssetGroup group, decimal purchase, decimal extra)
+            => await assetService.CreateAsync(new CreateAssetRequest(name, group, purchase, extra), cancellationToken);
+
+        await AddAsync("Ноутбук", AssetGroup.Electronics, 95_000m, 3_000m);
+        await AddAsync("Гараж", AssetGroup.RealEstate, 450_000m, 0m);
+
+        var car = await AddAsync("Автомобиль", AssetGroup.Car, 1_200_000m, 45_000m);
+        await assetService.SetForSaleAsync(car, forSale: true, cancellationToken);
+
+        var bike = await AddAsync("Велосипед", AssetGroup.Other, 40_000m, 2_000m);
+        var phone = await AddAsync("Старый телефон", AssetGroup.Electronics, 30_000m, 0m);
+
+        // Прибыль 5 000 и убыток 8 000: на экране видны оба цвета.
+        await assetService.SellAsync(new SellAssetRequest(bike, 47_000m, today.AddDays(-45), accountId), cancellationToken);
+        await assetService.SellAsync(new SellAssetRequest(phone, 22_000m, today.AddDays(-20), accountId), cancellationToken);
     }
 
     private async Task<(AccountBalanceDto Card, AccountBalanceDto Cash, AccountBalanceDto Savings, AccountBalanceDto Broker)>

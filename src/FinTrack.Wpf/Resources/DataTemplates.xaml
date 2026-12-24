@@ -63,12 +63,24 @@
         <views:GoalsView/>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type vm:AssetsViewModel}">
+        <views:AssetsView/>
+    </DataTemplate>
+
     <DataTemplate DataType="{x:Type vm:AnalyticsViewModel}">
         <views:AnalyticsView/>
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
         <views:SettingsView/>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:AssetEditViewModel}">
+        <views:AssetEditView/>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:SellAssetViewModel}">
+        <views:SellAssetView/>
     </DataTemplate>
 
 </ResourceDictionary>

@@ -1,0 +1,31 @@
+﻿<UserControl x:Class="FinTrack.Wpf.Views.AssetEditView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel MinWidth="380">
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Название"/>
+        <TextBox Margin="0,0,0,20"
+                 Style="{StaticResource FormTextBoxStyle}"
+                 Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Группа"/>
+        <ComboBox Margin="0,0,0,20"
+                  DisplayMemberPath="Caption"
+                  ItemsSource="{Binding GroupOptions}"
+                  SelectedValue="{Binding Group}"
+                  SelectedValuePath="Value"
+                  Style="{StaticResource ComboBoxStyle}"/>
+
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Закупочная цена, ₽"/>
+        <TextBox Margin="0,0,0,20"
+                 Style="{StaticResource FormTextBoxStyle}"
+                 Text="{Binding PurchaseText, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelStyle}" Text="Дополнительные расходы, ₽"/>
+        <TextBox Margin="0,0,0,6"
+                 Style="{StaticResource FormTextBoxStyle}"
+                 Text="{Binding ExtraCostsText, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBlock Style="{StaticResource CaptionStyle}"
+                   Text="Доставка, ремонт, оформление. Можно оставить пустым."
+                   TextWrapping="Wrap"/>
+    </StackPanel>
+</UserControl>
