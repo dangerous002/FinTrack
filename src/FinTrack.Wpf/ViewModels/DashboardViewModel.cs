@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.Input;
+using FinTrack.Domain.Entities;
 using FinTrack.Wpf.Services;
 using FinTrack.Wpf.ViewModels.Dashboard;
 
@@ -20,7 +21,8 @@ public sealed class DashboardViewModel : PageViewModelBase
           NetWorthHistoryWidgetViewModel netWorthHistory,
           ForecastWidgetViewModel forecast,
           GoalsWidgetViewModel goals,
-          IDialogService dialogs)
+          IDialogService dialogs,
+          AssetsWidgetViewModel assets)
           : base("Главная")
     {
         Period = period;
@@ -34,9 +36,12 @@ public sealed class DashboardViewModel : PageViewModelBase
         Forecast = forecast;
         Goals = goals;
         _dialogs = dialogs;
+        Assets = assets;
 
         AddTransactionCommand = new AsyncRelayCommand(AddTransactionAsync);
     }
+
+    public AssetsWidgetViewModel Assets { get; }
 
     public NetWorthHistoryWidgetViewModel NetWorthHistory { get; }
 

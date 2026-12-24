@@ -48,6 +48,7 @@ public static class PresentationServiceExtensions
         services.AddTransient<NetWorthHistoryWidgetViewModel>();
         services.AddTransient<ForecastWidgetViewModel>();
         services.AddTransient<GoalsWidgetViewModel>();
+        services.AddTransient<AssetsWidgetViewModel>();
 
         services.AddSingleton<LoadErrorReporter>();
         services.AddSingleton<LoadTimingLogger>();

@@ -443,10 +443,26 @@
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Row="3" Grid.Column="2" Style="{StaticResource CardStyle}">
+                <!-- Имущество -->
+                <Border Grid.Row="3" Grid.Column="2"
+                        DataContext="{Binding Assets}"
+                        Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource WidgetTitleStyle}" Text="Имущество"/>
-                        <TextBlock Margin="0,6,0,0" Style="{StaticResource CaptionStyle}" Text="Скоро"/>
+
+                        <StackPanel Visibility="{Binding HasData, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Margin="0,6,0,0"
+                                       Style="{StaticResource BalanceStyle}"
+                                       Text="{Binding ValueText}"/>
+                            <TextBlock Margin="0,4,0,0"
+                                       Style="{StaticResource CaptionStyle}"
+                                       Text="{Binding CountText}"/>
+                            <TextBlock Margin="0,4,0,0"
+                                       Style="{StaticResource InvestmentProfitStyle}"
+                                       Text="{Binding ProfitText}"/>
+                        </StackPanel>
+
+                        <TextBlock Style="{StaticResource NoInvestmentsMessageStyle}" Text="Имущества пока нет"/>
                     </StackPanel>
                 </Border>
             </Grid>
