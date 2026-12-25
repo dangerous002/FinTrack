@@ -13,16 +13,11 @@ namespace FinTrack.Wpf.ViewModels.Dashboard;
 public sealed class RecentTransactionsWidgetViewModel : ReloadableViewModel
 {
     private const int MaxItems = 5;
-
     private readonly ITransactionService _transactions;
     private readonly IClock _clock;
-
     private IReadOnlyList<RecentTransactionItem> _items = [];
 
-    public RecentTransactionsWidgetViewModel(
-        ITransactionService transactions,
-        IClock clock,
-        IMessenger messenger)
+    public RecentTransactionsWidgetViewModel(ITransactionService transactions, IClock clock, IMessenger messenger)
     {
         _transactions = transactions;
         _clock = clock;

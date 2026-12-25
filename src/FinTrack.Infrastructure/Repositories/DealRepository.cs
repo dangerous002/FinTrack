@@ -7,9 +7,7 @@ namespace FinTrack.Infrastructure.Repositories;
 
 public class DealRepository : EfRepository<Deal>, IDealRepository
 {
-    public DealRepository(FinTrackDbContext context) : base(context)
-    {
-    }
+    public DealRepository(FinTrackDbContext context) : base(context) { }
 
     public async Task<IReadOnlyList<Deal>> ListByPositionAsync(int positionId,CancellationToken cancellationToken = default)
         => await Context.Deals

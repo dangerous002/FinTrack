@@ -12,9 +12,7 @@ public sealed class ForecastService(IUnitOfWorkFactory unitOfWorkFactory, IForec
 {
     private const int MaxHistoryMonths = 12;
 
-    public async Task<ExpenseForecastDto> GetNextMonthExpensesAsync(
-        DateOnly today,
-        CancellationToken cancellationToken = default)
+    public async Task<ExpenseForecastDto> GetNextMonthExpensesAsync(DateOnly today, CancellationToken cancellationToken = default)
     {
         var currentMonth = Period.Containing(PeriodKind.Month, today);
         var nextMonth = currentMonth.Shift(1).Start;
@@ -71,8 +69,10 @@ public sealed class ForecastService(IUnitOfWorkFactory unitOfWorkFactory, IForec
             items);
     }
 
-    private static DateOnly MonthStart(DateOnly date) => new(date.Year, date.Month, 1);
+    private static DateOnly MonthStart(DateOnly date) 
+        => new(date.Year, date.Month, 1);
 
     // Подкатегория («Продукты») учитывается в родителе («Питание»), как в аналитике.
-    private static int TopLevelId(Category category) => category.ParentId ?? category.Id;
+    private static int TopLevelId(Category category) 
+        => category.ParentId ?? category.Id;
 }

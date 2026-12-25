@@ -55,10 +55,6 @@ public static class BalanceCalculator
     }
 
     /// <summary>Остаток со сделками на конец дня <paramref name="asOf"/>.</summary>
-    public static decimal Calculate(
-        Account account,
-        IEnumerable<Transaction> transactions,
-        IEnumerable<Deal> deals,
-        DateOnly asOf)
+    public static decimal Calculate(Account account, IEnumerable<Transaction> transactions, IEnumerable<Deal> deals, DateOnly asOf)
         => Calculate(account, transactions.Where(t => t.Date <= asOf), deals.Where(d => d.Date <= asOf));
 }

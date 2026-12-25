@@ -11,13 +11,16 @@ namespace FinTrack.Wpf.ViewModels;
 
 public sealed class AccountsViewModel : PageViewModelBase
 {
+    #region Fields
     private readonly IAccountService _accounts;
     private readonly IDialogService _dialogs;
 
     private bool _showArchived;
     private IReadOnlyList<AccountGroup> _groups = [];
     private decimal _totalBalance;
+    #endregion
 
+    #region Constructor
     public AccountsViewModel(IAccountService accounts, IDialogService dialogs, IMessenger messenger) : base("Счета")
     {
         _accounts = accounts;
@@ -32,15 +35,16 @@ public sealed class AccountsViewModel : PageViewModelBase
 
         LoadCommand.Execute(null);
     }
+    #endregion
 
+    #region Commands
     public IAsyncRelayCommand AddCommand { get; }
-
     public IAsyncRelayCommand<AccountBalanceDto> EditCommand { get; }
-
     public IAsyncRelayCommand<AccountBalanceDto> ArchiveCommand { get; }
-
     public IAsyncRelayCommand<AccountBalanceDto> DeleteCommand { get; }
+    #endregion
 
+    #region Properties
     /// <summary>Счета, сгруппированные по типу (пустые группы скрыты).</summary>
     public IReadOnlyList<AccountGroup> Groups
     {
@@ -61,12 +65,12 @@ public sealed class AccountsViewModel : PageViewModelBase
         set
         {
             if (SetProperty(ref _showArchived, value))
-            {
                 LoadCommand.Execute(null);
-            }
         }
     }
+    #endregion
 
+    #region Methods
     protected override async Task<Action> LoadCoreAsync()
     {
         var accounts = await _accounts.GetBalancesAsync(ShowArchived);
@@ -87,9 +91,7 @@ public sealed class AccountsViewModel : PageViewModelBase
     private async Task EditAsync(AccountBalanceDto? account)
     {
         if (account is null)
-        {
             return;
-        }
 
         await _dialogs.ShowDialogAsync<AccountEditViewModel>(form => form.Load(account));
     }
@@ -97,16 +99,12 @@ public sealed class AccountsViewModel : PageViewModelBase
     private async Task ArchiveAsync(AccountBalanceDto? account)
     {
         if (account is null)
-        {
             return;
-        }
 
         var confirmed = await _dialogs.ConfirmArchiveAsync("счёта", "счёт", account.Name, "История операций сохранится.");
 
         if (!confirmed)
-        {
             return;
-        }
 
         await RunAsync(() => _accounts.ArchiveAsync(account.Id));
     }
@@ -114,16 +112,12 @@ public sealed class AccountsViewModel : PageViewModelBase
     private async Task DeleteAsync(AccountBalanceDto? account)
     {
         if (account is null)
-        {
             return;
-        }
 
         var confirmed = await _dialogs.ConfirmDeleteAsync("счёта", "счёт", account.Name);
 
         if (!confirmed)
-        {
             return;
-        }
 
         await RunAsync(() => _accounts.DeleteAsync(account.Id));
     }
@@ -149,12 +143,7 @@ public sealed class AccountsViewModel : PageViewModelBase
         {
             var items = accounts.Where(a => a.Type == type).ToList();
             if (items.Count > 0)
-            {
-                groups.Add(new AccountGroup(
-                    GroupTitle(type),
-                    items.Where(a => !a.IsArchived).Sum(a => a.Balance),
-                    items));
-            }
+                groups.Add(new AccountGroup(GroupTitle(type), items.Where(a => !a.IsArchived).Sum(a => a.Balance), items));
         }
 
         return groups;
@@ -166,5 +155,6 @@ public sealed class AccountsViewModel : PageViewModelBase
         AccountType.Savings => "Накопительные",
         AccountType.Deposit => "Вклады",
         _ => type.ToString()
-    };
+    }; 
+    #endregion
 }

@@ -22,7 +22,6 @@ public static class DependencyInjection
         services.AddTransient<IForecastStrategy, AverageForecastStrategy>();
         services.AddTransient<IForecastService, ForecastService>();
 
-        // Сервисы (AccountService и др.) регистрируются здесь по мере появления.
         return services;
     }
 }

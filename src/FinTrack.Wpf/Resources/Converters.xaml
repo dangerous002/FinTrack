@@ -7,5 +7,4 @@
     <conv:TransactionAmountConverter x:Key="TransactionAmountConverter"/>
     <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
 
-
 </ResourceDictionary>

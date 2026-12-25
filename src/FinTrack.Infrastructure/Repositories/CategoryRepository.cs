@@ -7,9 +7,7 @@ namespace FinTrack.Infrastructure.Repositories;
 
 public class CategoryRepository : EfRepository<Category>, ICategoryRepository
 {
-    public CategoryRepository(FinTrackDbContext context) : base(context)
-    {
-    }
+    public CategoryRepository(FinTrackDbContext context) : base(context) { }
 
     public async Task<bool> HasHistoryAsync(int categoryId, CancellationToken cancellationToken = default)
         => await Context.Transactions.AnyAsync(t => t.CategoryId == categoryId, cancellationToken)

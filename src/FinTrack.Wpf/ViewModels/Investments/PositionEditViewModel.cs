@@ -8,19 +8,19 @@ namespace FinTrack.Wpf.ViewModels;
 
 public sealed class PositionEditViewModel(IPortfolioService portfolios) : EditViewModelBase
 {
+    #region Fields
     private int? _portfolioId;
     private int? _editingId;
     private string _name = string.Empty;
     private InstrumentType _type = InstrumentType.Stock;
     private string _priceText = string.Empty;
+    #endregion
 
+    #region Properties
     public override string Title => IsEditing ? "Изменение позиции" : "Новая позиция";
-
     public bool IsEditing => _editingId is not null;
-
     /// <summary>Режим создания: только тогда в форме есть поле цены (цену существующей позиции меняет отдельная форма).</summary>
     public bool IsNew => !IsEditing;
-
     /// <summary>Тип выбирается только при создании: у существующей позиции он не меняется.</summary>
     public bool IsTypeEditable => !IsEditing;
 
@@ -78,7 +78,9 @@ public sealed class PositionEditViewModel(IPortfolioService portfolios) : EditVi
         get => _priceText;
         set => SetProperty(ref _priceText, value, true);
     }
+    #endregion
 
+    #region Methods
     /// <summary>Режим создания: в каком портфеле появится позиция.</summary>
     public void ForPortfolio(int portfolioId) => _portfolioId = portfolioId;
 
@@ -113,5 +115,6 @@ public sealed class PositionEditViewModel(IPortfolioService portfolios) : EditVi
                           ?? throw new InvalidOperationException("Для новой позиции не указан портфель.");
 
         await portfolios.CreatePositionAsync(new CreatePositionRequest(portfolioId, Name, Type, price));
-    }
+    } 
+    #endregion
 }

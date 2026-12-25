@@ -16,11 +16,11 @@ namespace FinTrack.Wpf.ViewModels;
 /// <summary>Продажа имущества: цена, дата и счёт, на который поступят деньги. Перед продажей спрашивает подтверждение.</summary>
 public sealed class SellAssetViewModel : EditViewModelBase
 {
+    #region Fields
     private readonly IAssetService _assets;
     private readonly IAccountService _accounts;
     private readonly IDialogService _dialogs;
     private readonly DateOnly _today;
-
     private int? _assetId;
     private string _assetName = string.Empty;
     private decimal _cost;
@@ -28,7 +28,9 @@ public sealed class SellAssetViewModel : EditViewModelBase
     private DateTime? _date;
     private int? _accountId;
     private IReadOnlyList<AccountBalanceDto> _accountOptions = [];
+    #endregion
 
+    #region Constructor
     public SellAssetViewModel(IAssetService assets, IAccountService accounts, IDialogService dialogs, IClock clock)
     {
         _assets = assets;
@@ -40,13 +42,15 @@ public sealed class SellAssetViewModel : EditViewModelBase
         LoadOptionsCommand = new AsyncRelayCommand(LoadOptionsAsync);
         LoadOptionsCommand.Execute(null);
     }
+    #endregion
 
-    public override string Title => "Продажа имущества";
-
+    #region Commands
     public IAsyncRelayCommand LoadOptionsCommand { get; }
+    #endregion
 
+    #region Properties
+    public override string Title => "Продажа имущества";
     public string AssetCaption => _assetName;
-
     public string CostCaption => $"Ваши затраты: {MoneyConverter.FormatMoney(_cost)}";
 
     [Required(ErrorMessage = "Введите цену продажи.")]
@@ -106,7 +110,9 @@ public sealed class SellAssetViewModel : EditViewModelBase
             return $"Результат: {text}";
         }
     }
+    #endregion
 
+    #region Methods
     /// <summary>Подставляет в форму продаваемое имущество.</summary>
     public void Load(AssetDto asset)
     {
@@ -175,5 +181,6 @@ public sealed class SellAssetViewModel : EditViewModelBase
 
         // Чаще всего счёт один: сразу выбираем первый.
         AccountId ??= AccountOptions.FirstOrDefault()?.Id;
-    }
+    } 
+    #endregion
 }

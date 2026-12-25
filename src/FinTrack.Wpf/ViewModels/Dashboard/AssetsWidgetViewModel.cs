@@ -9,15 +9,17 @@ namespace FinTrack.Wpf.ViewModels.Dashboard;
 /// <summary>Виджет «Имущество»: стоимость непроданного, сколько вещей и прибыль от продаж.</summary>
 public sealed class AssetsWidgetViewModel : ReloadableViewModel
 {
+    #region Fields
     private readonly IAssetService _assets;
-
     private string _valueText = string.Empty;
     private string _countText = string.Empty;
     private string _profitText = string.Empty;
     private bool _hasData;
     private bool _isProfit;
     private bool _isLoss;
+    #endregion
 
+    #region Constructor
     public AssetsWidgetViewModel(IAssetService assets, IMessenger messenger)
     {
         _assets = assets;
@@ -27,7 +29,9 @@ public sealed class AssetsWidgetViewModel : ReloadableViewModel
 
         LoadCommand.Execute(null);
     }
+    #endregion
 
+    #region Properties
     /// <summary>Стоимость имущества «На складе» и «В продаже».</summary>
     public string ValueText
     {
@@ -67,7 +71,9 @@ public sealed class AssetsWidgetViewModel : ReloadableViewModel
         get => _isLoss;
         private set => SetProperty(ref _isLoss, value);
     }
+    #endregion
 
+    #region Methods
     protected override async Task<Action> LoadCoreAsync()
     {
         // Два независимых запроса идут параллельно.
@@ -89,5 +95,6 @@ public sealed class AssetsWidgetViewModel : ReloadableViewModel
             IsProfit = summary.SoldProfit > 0m;
             IsLoss = summary.SoldProfit < 0m;
         };
-    }
+    } 
+    #endregion
 }

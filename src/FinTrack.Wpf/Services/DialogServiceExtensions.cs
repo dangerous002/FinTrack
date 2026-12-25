@@ -12,12 +12,7 @@ public static class DialogServiceExtensions
     /// «Удалить счёт «Карта»? Это действие нельзя отменить.» Необязательное <paramref name="details"/>
     /// дописывается в конец, например что останется на месте после удаления.
     /// </summary>
-    public static Task<bool> ConfirmDeleteAsync(
-        this IDialogService dialogs,
-        string subjectGenitive,
-        string subjectAccusative,
-        string name,
-        string? details = null)
+    public static Task<bool> ConfirmDeleteAsync(this IDialogService dialogs, string subjectGenitive, string subjectAccusative, string name, string? details = null)
     {
         var message = $"Удалить {subjectAccusative} «{name}»? {IrreversibleNote}";
         if (!string.IsNullOrWhiteSpace(details))
@@ -27,13 +22,6 @@ public static class DialogServiceExtensions
     }
 
     /// <summary>«Архивировать счёт «Карта»? История операций сохранится.» Пояснение обязательно: оно у каждого вида своё.</summary>
-    public static Task<bool> ConfirmArchiveAsync(
-        this IDialogService dialogs,
-        string subjectGenitive,
-        string subjectAccusative,
-        string name,
-        string details)
-        => dialogs.ConfirmAsync(
-            $"Архивация {subjectGenitive}",
-            $"Архивировать {subjectAccusative} «{name}»? {details}");
+    public static Task<bool> ConfirmArchiveAsync(this IDialogService dialogs, string subjectGenitive, string subjectAccusative, string name, string details)
+        => dialogs.ConfirmAsync($"Архивация {subjectGenitive}", $"Архивировать {subjectAccusative} «{name}»? {details}");
 }

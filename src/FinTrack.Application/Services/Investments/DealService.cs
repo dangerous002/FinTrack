@@ -49,10 +49,7 @@ public sealed class DealService(IUnitOfWorkFactory unitOfWorkFactory, IMessenger
                 var held = PositionCalculator.GetQuantity(existing);
 
                 if (deal.Quantity > held)
-                {
-                    throw new BusinessRuleException(
-                        $"В позиции «{position.Name}» только {held:0.########}: продать {deal.Quantity:0.########} нельзя.");
-                }
+                    throw new BusinessRuleException($"В позиции «{position.Name}» только {held:0.########}: продать {deal.Quantity:0.########} нельзя.");
             }
 
             // Правило 7: сделка одной записью меняет и количество в позиции, и остаток счёта (оба вычисляются),

@@ -23,8 +23,7 @@ public static class DependencyInjection
 
         // Файл настроек лежит рядом с базой данных.
         var settingsPath = Path.Combine(Path.GetDirectoryName(path)!, "settings.json");
-        services.AddSingleton<ISettingsService>(
-            sp => new JsonSettingsService(sp.GetRequiredService<IAppLogger>(), settingsPath));
+        services.AddSingleton<ISettingsService>(sp => new JsonSettingsService(sp.GetRequiredService<IAppLogger>(), settingsPath));
 
         return services;
     }

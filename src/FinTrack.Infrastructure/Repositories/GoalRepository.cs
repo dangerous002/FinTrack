@@ -6,7 +6,5 @@ namespace FinTrack.Infrastructure.Repositories;
 
 public class GoalRepository : EfRepository<Goal>, IGoalRepository
 {
-    public GoalRepository(FinTrackDbContext context) : base(context)
-    {
-    }
+    public GoalRepository(FinTrackDbContext context) : base(context) { }
 }

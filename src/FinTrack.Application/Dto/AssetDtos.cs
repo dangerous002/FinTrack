@@ -18,7 +18,11 @@ public sealed record UpdateAssetRequest(
     decimal ExtraCosts);
 
 /// <summary>Продажа: имущество становится «Проданным», на счёт зачисляется доход.</summary>
-public sealed record SellAssetRequest(int AssetId, decimal SalePrice, DateOnly Date, int AccountId);
+public sealed record SellAssetRequest(
+    int AssetId, 
+    decimal SalePrice, 
+    DateOnly Date, 
+    int AccountId);
 
 /// <summary>Имущество для показа в списке.</summary>
 /// <param name="Cost">Закупочная цена плюс дополнительные расходы.</param>
@@ -43,4 +47,7 @@ public sealed record AssetDto(
 /// <param name="Value">Стоимость имущества «На складе» и «В продаже».</param>
 /// <param name="ActiveCount">Сколько вещей ещё не продано.</param>
 /// <param name="SoldProfit">Суммарная прибыль (или убыток) по проданному.</param>
-public sealed record AssetSummaryDto(decimal Value, int ActiveCount, decimal SoldProfit);
+public sealed record AssetSummaryDto(
+    decimal Value, 
+    int ActiveCount, 
+    decimal SoldProfit);

@@ -7,7 +7,8 @@ namespace FinTrack.Domain.Calculations;
 public static class AssetCalculator
 {
     /// <summary>Сколько вещь стоила владельцу: покупка плюс дополнительные расходы.</summary>
-    public static decimal Cost(Asset asset) => asset.PurchasePrice + asset.ExtraCosts;
+    public static decimal Cost(Asset asset) 
+        => asset.PurchasePrice + asset.ExtraCosts;
 
     /// <summary>Вклад вещи в капитал сейчас: проданная уже не считается, её цена лежит на счёте.</summary>
     public static decimal CurrentValue(Asset asset)
@@ -27,9 +28,7 @@ public static class AssetCalculator
 
     /// <summary>Прибыль (или убыток) от продажи. Для непроданной вещи — <c>null</c>.</summary>
     public static decimal? Profit(Asset asset)
-        => asset.Status == AssetStatus.Sold && asset.SalePrice is decimal salePrice
-            ? salePrice - Cost(asset)
-            : null;
+        => asset.Status == AssetStatus.Sold && asset.SalePrice is decimal salePrice ? salePrice - Cost(asset) : null;
 
     /// <summary>Прибыль в процентах от стоимости, до 0,1; <c>null</c>, если вещь не продана или стоимость нулевая.</summary>
     public static decimal? ProfitPercent(Asset asset)

@@ -9,7 +9,6 @@ public class Asset : Entity
     public decimal PurchasePrice { get; set; }
     public decimal ExtraCosts { get; set; }
     public AssetStatus Status { get; set; }
-
     public decimal? SalePrice { get; set; }
     public DateOnly? SaleDate { get; set; }
     public int? SaleAccountId { get; set; }

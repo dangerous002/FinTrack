@@ -8,6 +8,7 @@ namespace FinTrack.Wpf.ViewModels;
 /// <summary>Условия выборки операций, как их видит пользователь (панель фильтров).</summary>
 public sealed class TransactionFilterViewModel : ObservableObject
 {
+    #region Fields
     private DateTime? _from;
     private DateTime? _to;
     private int? _accountId;
@@ -20,14 +21,16 @@ public sealed class TransactionFilterViewModel : ObservableObject
 
     /// <summary>Любое изменение условий; страница по нему перезагружает список.</summary>
     public event EventHandler? Changed;
+    #endregion
 
+    #region Properties
     public IReadOnlyList<FilterOption<TransactionType?>> TypeOptions { get; } =
-    [
-        new(null, "Все"),
+[
+    new(null, "Все"),
         new(TransactionType.Income, "Доходы"),
         new(TransactionType.Expense, "Расходы"),
         new(TransactionType.Transfer, "Переводы")
-    ];
+];
 
     public IReadOnlyList<FilterOption<int?>> AccountOptions
     {
@@ -120,7 +123,9 @@ public sealed class TransactionFilterViewModel : ObservableObject
         get => _text;
         set => Set(ref _text, value);
     }
+    #endregion
 
+    #region Methods
     public void SetOptions(IReadOnlyList<AccountBalanceDto> accounts, IReadOnlyList<CategoryDto> categories)
     {
         AccountOptions =
@@ -169,5 +174,6 @@ public sealed class TransactionFilterViewModel : ObservableObject
     {
         if (SetProperty(ref field, value, propertyName) && !_isResetting)
             Changed?.Invoke(this, EventArgs.Empty);
-    }
+    } 
+    #endregion
 }

@@ -11,9 +11,9 @@ namespace FinTrack.Wpf.ViewModels;
 
 public sealed class InvestmentsViewModel : PageViewModelBase
 {
+    #region Fields
     private readonly IPortfolioService _portfolios;
     private readonly IDialogService _dialogs;
-
     private bool _showArchived;
     private IReadOnlyList<PortfolioItem> _items = [];
     private string _totalValueText = string.Empty;
@@ -21,9 +21,10 @@ public sealed class InvestmentsViewModel : PageViewModelBase
     private string _totalProfitText = string.Empty;
     private bool _isProfit;
     private bool _isLoss;
+    #endregion
 
-    public InvestmentsViewModel(IPortfolioService portfolios, IDialogService dialogs, IMessenger messenger)
-        : base("Инвестиции")
+    #region Constructor
+    public InvestmentsViewModel(IPortfolioService portfolios, IDialogService dialogs, IMessenger messenger) : base("Инвестиции")
     {
         _portfolios = portfolios;
         _dialogs = dialogs;
@@ -47,29 +48,23 @@ public sealed class InvestmentsViewModel : PageViewModelBase
 
         LoadCommand.Execute(null);
     }
+    #endregion
 
+    #region Commands
     public IAsyncRelayCommand AddPortfolioCommand { get; }
-
     public IAsyncRelayCommand<PortfolioItem> EditPortfolioCommand { get; }
-
     public IAsyncRelayCommand<PortfolioItem> ArchivePortfolioCommand { get; }
-
     public IAsyncRelayCommand<PortfolioItem> DeletePortfolioCommand { get; }
-
     public IAsyncRelayCommand<PortfolioItem> AddPositionCommand { get; }
-
     public IAsyncRelayCommand<PositionRowItem> EditPositionCommand { get; }
-
     public IAsyncRelayCommand<PositionRowItem> SetPriceCommand { get; }
-
     public IAsyncRelayCommand<PositionRowItem> ArchivePositionCommand { get; }
-
     public IAsyncRelayCommand<PositionRowItem> DeletePositionCommand { get; }
-
     public IAsyncRelayCommand<PositionRowItem> BuyCommand { get; }
-
     public IAsyncRelayCommand<PositionRowItem> SellCommand { get; }
+    #endregion
 
+    #region Properties
     public bool ShowArchived
     {
         get => _showArchived;
@@ -124,7 +119,9 @@ public sealed class InvestmentsViewModel : PageViewModelBase
         get => _isLoss;
         private set => SetProperty(ref _isLoss, value);
     }
+    #endregion
 
+    #region Methods
     protected override async Task<Action> LoadCoreAsync()
     {
         var summaries = await _portfolios.GetSummariesAsync(ShowArchived);
@@ -263,5 +260,6 @@ public sealed class InvestmentsViewModel : PageViewModelBase
         {
             _dialogs.ShowError(ex.Message);
         }
-    }
+    } 
+    #endregion
 }

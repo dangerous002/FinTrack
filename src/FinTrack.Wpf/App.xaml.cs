@@ -18,9 +18,7 @@ public partial class App : System.Windows.Application
 
     protected override async void OnStartup(StartupEventArgs e)
     {
-        FrameworkElement.LanguageProperty.OverrideMetadata(
-            typeof(FrameworkElement),
-            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage("ru-RU")));
+        FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(XmlLanguage.GetLanguage("ru-RU")));
 
         base.OnStartup(e);
 
@@ -37,7 +35,6 @@ public partial class App : System.Windows.Application
             _services = services.BuildServiceProvider();
             // Создаём заранее: подписка на LoadFailed должна появиться до загрузки первых виджетов.
             _services.GetRequiredService<LoadErrorReporter>();
-
             _services.GetRequiredService<LoadTimingLogger>();
 
 
@@ -58,15 +55,9 @@ public partial class App : System.Windows.Application
             logger.Error("Не удалось запустить приложение", ex);
 
             // Сообщение о базе уже написано для пользователя; остальное объясняем отсылкой к журналу.
-            var reason = ex is DatabaseUnavailableException
-                ? ex.Message
-                : $"Подробности записаны в журнал: {FileLogger.DefaultDirectory}";
+            var reason = ex is DatabaseUnavailableException ? ex.Message : $"Подробности записаны в журнал: {FileLogger.DefaultDirectory}";
 
-            MessageBox.Show(
-                $"Не удалось запустить приложение. {reason}",
-                "FinTrack",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
+            MessageBox.Show($"Не удалось запустить приложение. {reason}", "FinTrack", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
     }

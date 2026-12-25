@@ -2,6 +2,4 @@
 
 namespace FinTrack.Application.Abstractions;
 
-public interface IAssetRepository : IRepository<Asset>
-{
-}
+public interface IAssetRepository : IRepository<Asset> { }

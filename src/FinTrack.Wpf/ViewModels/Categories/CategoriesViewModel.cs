@@ -11,12 +11,14 @@ namespace FinTrack.Wpf.ViewModels;
 
 public sealed class CategoriesViewModel : PageViewModelBase
 {
+    #region Fields
     private readonly ICategoryService _categories;
     private readonly IDialogService _dialogs;
-
     private bool _showArchived;
     private IReadOnlyList<CategoryGroup> _groups = [];
+    #endregion
 
+    #region Constructor
     public CategoriesViewModel(ICategoryService categories, IDialogService dialogs, IMessenger messenger) : base("Категории")
     {
         _categories = categories;
@@ -32,17 +34,17 @@ public sealed class CategoriesViewModel : PageViewModelBase
 
         LoadCommand.Execute(null);
     }
+    #endregion
 
+    #region Commands
     public IAsyncRelayCommand AddCommand { get; }
-
     public IAsyncRelayCommand<CategoryDto> AddSubcategoryCommand { get; }
-
     public IAsyncRelayCommand<CategoryDto> EditCommand { get; }
-
     public IAsyncRelayCommand<CategoryDto> ArchiveCommand { get; }
-
     public IAsyncRelayCommand<CategoryDto> DeleteCommand { get; }
+    #endregion
 
+    #region Properties
     public IReadOnlyList<CategoryGroup> Groups
     {
         get => _groups;
@@ -58,7 +60,9 @@ public sealed class CategoriesViewModel : PageViewModelBase
                 LoadCommand.Execute(null);
         }
     }
+    #endregion
 
+    #region Methods
     protected override async Task<Action> LoadCoreAsync()
     {
         var categories = await _categories.GetAllAsync(ShowArchived);
@@ -153,5 +157,6 @@ public sealed class CategoriesViewModel : PageViewModelBase
         }
 
         return groups;
-    }
+    } 
+    #endregion
 }

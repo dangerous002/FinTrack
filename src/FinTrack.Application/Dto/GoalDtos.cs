@@ -11,7 +11,11 @@ public sealed record CreateGoalRequest(
     int? PortfolioId);
 
 /// <summary>Привязка после создания не меняется: другой источник — это другая цель.</summary>
-public sealed record UpdateGoalRequest(int Id, string Name, decimal TargetAmount, DateOnly Deadline);
+public sealed record UpdateGoalRequest(
+    int Id, 
+    string Name, 
+    decimal TargetAmount, 
+    DateOnly Deadline);
 
 /// <summary>Цель с расчётом прогресса на дату (правило 10).</summary>
 /// <param name="SourceName">Название привязанного счёта или портфеля.</param>

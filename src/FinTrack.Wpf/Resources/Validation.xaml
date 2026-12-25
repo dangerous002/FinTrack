@@ -1,8 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Ошибка проверки под полем: красная рамка и текст в зазоре между полями формы.
-         Подходит любому полю: TextBox, ComboBox, DatePicker. -->
     <ControlTemplate x:Key="FieldErrorTemplate">
         <StackPanel>
             <Border BorderBrush="{DynamicResource ExpenseBrush}"

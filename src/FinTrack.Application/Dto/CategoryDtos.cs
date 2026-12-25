@@ -21,4 +21,7 @@ public sealed record CreateCategoryRequest(
     string Color);
 
 /// <summary>Изменение названия и цвета. Вид и родитель после создания не меняются.</summary>
-public sealed record UpdateCategoryRequest(int Id, string Name, string Color);
+public sealed record UpdateCategoryRequest(
+    int Id, 
+    string Name, 
+    string Color);

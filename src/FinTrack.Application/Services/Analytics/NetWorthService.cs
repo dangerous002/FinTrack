@@ -32,10 +32,7 @@ public sealed class NetWorthService(IUnitOfWorkFactory unitOfWorkFactory) : INet
             current.Assets);
     }
 
-    public async Task<IReadOnlyList<NetWorthPointDto>> GetHistoryAsync(
-        Period period,
-        DateOnly today,
-        CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<NetWorthPointDto>> GetHistoryAsync(Period period, DateOnly today, CancellationToken cancellationToken = default)
     {
         // Окно месяцев то же, что у столбцов «Доходы и расходы» (AnalyticsService).
         var count = period.Kind == PeriodKind.Year ? MonthsForYear : MonthsForShortPeriod;
@@ -75,7 +72,8 @@ public sealed class NetWorthService(IUnitOfWorkFactory unitOfWorkFactory) : INet
         return new Snapshot(accounts, transactions, deals, positions, assets);
     }
 
-    private static DateOnly Min(DateOnly a, DateOnly b) => a <= b ? a : b;
+    private static DateOnly Min(DateOnly a, DateOnly b) 
+        => a <= b ? a : b;
 
     private readonly record struct CapitalParts(decimal Accounts, decimal Portfolios, decimal Assets)
     {

@@ -20,8 +20,7 @@ public sealed class AnalyticsService(IUnitOfWorkFactory unitOfWorkFactory) : IAn
 
         var expenses = await LoadExpensesAsync(unitOfWork, period, cancellationToken);
         var previousExpenses = await LoadExpensesAsync(unitOfWork, period.Previous(), cancellationToken);
-        var categories = (await unitOfWork.Categories.ListAsync(cancellationToken))
-            .ToDictionary(c => c.Id);
+        var categories = (await unitOfWork.Categories.ListAsync(cancellationToken)).ToDictionary(c => c.Id);
 
         var total = expenses.Sum(t => t.Amount);
         var previousTotal = previousExpenses.Sum(t => t.Amount);
@@ -85,9 +84,7 @@ public sealed class AnalyticsService(IUnitOfWorkFactory unitOfWorkFactory) : IAn
     }
 
     private static async Task<IReadOnlyList<Transaction>> LoadExpensesAsync(IUnitOfWork unitOfWork, Period period, CancellationToken cancellationToken)
-        => await unitOfWork.Transactions.QueryAsync(
-            new TransactionFilter(From: period.Start, To: period.End, Type: TransactionType.Expense),
-            cancellationToken);
+        => await unitOfWork.Transactions.QueryAsync(new TransactionFilter(From: period.Start, To: period.End, Type: TransactionType.Expense), cancellationToken);
 
     // Подкатегория («Продукты») учитывается в родителе («Питание»).
     private static int TopLevelId(Category category) => category.ParentId ?? category.Id;

@@ -13,11 +13,12 @@ namespace FinTrack.Wpf.ViewModels;
 
 public sealed class AssetsViewModel : PageViewModelBase
 {
+    #region Fields
     private static readonly IReadOnlyList<AssetFilterOption<AssetGroup>> GroupOptions =
-    [
-        new("Все группы", null),
+[
+    new("Все группы", null),
         .. Enum.GetValues<AssetGroup>().Select(g => new AssetFilterOption<AssetGroup>(AssetTexts.Group(g), g))
-    ];
+];
 
     private static readonly IReadOnlyList<AssetFilterOption<AssetStatus>> StatusOptions =
     [
@@ -36,9 +37,10 @@ public sealed class AssetsViewModel : PageViewModelBase
     private string _valueText = string.Empty;
     private string _activeCountText = string.Empty;
     private string _soldProfitText = string.Empty;
+    #endregion
 
-    public AssetsViewModel(IAssetService assets, IDialogService dialogs, IClock clock, IMessenger messenger)
-        : base("Имущество")
+    #region Constructor
+    public AssetsViewModel(IAssetService assets, IDialogService dialogs, IClock clock, IMessenger messenger) : base("Имущество")
     {
         _assets = assets;
         _dialogs = dialogs;
@@ -56,7 +58,9 @@ public sealed class AssetsViewModel : PageViewModelBase
 
         LoadCommand.Execute(null);
     }
+    #endregion
 
+    #region Commands
     public IAsyncRelayCommand<AssetItem> ToggleForSaleCommand { get; }
 
     public IAsyncRelayCommand<AssetItem> DeleteCommand { get; }
@@ -66,7 +70,9 @@ public sealed class AssetsViewModel : PageViewModelBase
     public IAsyncRelayCommand<AssetItem> EditCommand { get; }
 
     public IAsyncRelayCommand<AssetItem> SellCommand { get; }
+    #endregion
 
+    #region Properties
     public IReadOnlyList<AssetFilterOption<AssetGroup>> GroupFilters => GroupOptions;
 
     public IReadOnlyList<AssetFilterOption<AssetStatus>> StatusFilters => StatusOptions;
@@ -106,10 +112,7 @@ public sealed class AssetsViewModel : PageViewModelBase
     }
 
     public bool IsEmpty => Items.Count == 0;
-
-    public string EmptyText => _all.Count == 0
-        ? "Имущества пока нет. Добавьте его кнопкой «+ Имущество»."
-        : "Ничего не найдено. Измените фильтры.";
+    public string EmptyText => _all.Count == 0 ? "Имущества пока нет. Добавьте его кнопкой «+ Имущество»." : "Ничего не найдено. Измените фильтры.";
 
     /// <summary>Стоимость имущества «На складе» и «В продаже».</summary>
     public string ValueText
@@ -131,7 +134,9 @@ public sealed class AssetsViewModel : PageViewModelBase
         get => _soldProfitText;
         private set => SetProperty(ref _soldProfitText, value);
     }
+    #endregion
 
+    #region Methods
     protected override async Task<Action> LoadCoreAsync()
     {
         var today = _clock.Today;
@@ -222,5 +227,6 @@ public sealed class AssetsViewModel : PageViewModelBase
         {
             _dialogs.ShowError(ex.Message);
         }
-    }
+    } 
+    #endregion
 }

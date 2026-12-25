@@ -9,17 +9,19 @@ namespace FinTrack.Wpf.ViewModels.Dashboard;
 /// <summary>Виджет «Чистый капитал»: значение на конец периода и изменение к прошлому периоду.</summary>
 public sealed class NetWorthWidgetViewModel : ReloadableViewModel
 {
+    #region Fields
     private readonly INetWorthService _netWorth;
     private readonly PeriodSelectorViewModel _period;
     private readonly IClock _clock;
     private static readonly System.Globalization.CultureInfo RussianCulture = new("ru-RU");
-
     private decimal _value;
     private decimal? _changePercent;
     private string _changeAmountText = string.Empty;
     private string _trendText = string.Empty;
     private string _breakdownText = string.Empty;
+    #endregion
 
+    #region Constructor
     public NetWorthWidgetViewModel(INetWorthService netWorth, PeriodSelectorViewModel period, IClock clock, IMessenger messenger)
     {
         _netWorth = netWorth;
@@ -38,7 +40,9 @@ public sealed class NetWorthWidgetViewModel : ReloadableViewModel
 
         LoadCommand.Execute(null);
     }
+    #endregion
 
+    #region Properties
     /// <summary>Чистый капитал на конец выбранного периода (для текущего: на сегодня).</summary>
     public decimal Value
     {
@@ -73,7 +77,9 @@ public sealed class NetWorthWidgetViewModel : ReloadableViewModel
         get => _breakdownText;
         private set => SetProperty(ref _breakdownText, value);
     }
+    #endregion
 
+    #region Methods
     protected override async Task<Action> LoadCoreAsync()
     {
         var period = _period.Current;
@@ -99,5 +105,6 @@ public sealed class NetWorthWidgetViewModel : ReloadableViewModel
     }
 
     private static string FormatMoney(decimal value)
-        => value.ToString("N2", RussianCulture) + "\u00A0₽";
+        => value.ToString("N2", RussianCulture) + "\u00A0₽"; 
+    #endregion
 }
