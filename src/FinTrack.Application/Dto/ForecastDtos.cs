@@ -1,7 +1,11 @@
 ﻿namespace FinTrack.Application.Dto;
 
 /// <summary>Прогноз расходов одной категории верхнего уровня на следующий месяц.</summary>
-public sealed record ForecastItemDto(int CategoryId, string Name, string Color, decimal Amount);
+public sealed record ForecastItemDto(
+    int CategoryId, 
+    string Name, 
+    string Color, 
+    decimal Amount);
 
 /// <summary>Прогноз расходов на следующий месяц (правило 11).</summary>
 /// <param name="Month">Первый день прогнозируемого месяца.</param>

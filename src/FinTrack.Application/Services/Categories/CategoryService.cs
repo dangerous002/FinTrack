@@ -10,9 +10,7 @@ namespace FinTrack.Application.Services;
 
 public sealed partial class CategoryService(IUnitOfWorkFactory unitOfWorkFactory, IMessenger messenger) : ICategoryService
 {
-    public async Task<IReadOnlyList<CategoryDto>> GetAllAsync(
-        bool includeArchived,
-        CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<CategoryDto>> GetAllAsync(bool includeArchived, CancellationToken cancellationToken = default)
     {
         using var unitOfWork = unitOfWorkFactory.Create();
         var categories = await unitOfWork.Categories.ListAsync(cancellationToken);

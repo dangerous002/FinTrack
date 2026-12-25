@@ -1,8 +1,5 @@
 ﻿namespace FinTrack.Application.Messages;
 
-// Сообщения-сигналы, данных внутри нет, подписчик сам перезагружает нужное из сервиса.
-// Отправляются сервисом после успешного сохранения (через IMessenger.Send).
-
 /// <summary>Изменились счета: создан, изменён, архивирован.</summary>
 public sealed record AccountsChanged;
 

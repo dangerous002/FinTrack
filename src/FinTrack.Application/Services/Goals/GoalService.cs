@@ -13,9 +13,7 @@ public sealed class GoalService(IUnitOfWorkFactory unitOfWorkFactory, IMessenger
 {
     private const int MaxNameLength = 100;
 
-    public async Task<IReadOnlyList<GoalProgressDto>> GetProgressAsync(
-        DateOnly today,
-        CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<GoalProgressDto>> GetProgressAsync(DateOnly today, CancellationToken cancellationToken = default)
     {
         using var unitOfWork = unitOfWorkFactory.Create();
 

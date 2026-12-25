@@ -11,9 +11,7 @@ namespace FinTrack.Application.Services;
 
 public sealed class PortfolioService(IUnitOfWorkFactory unitOfWorkFactory, IMessenger messenger) : IPortfolioService
 {
-    public async Task<IReadOnlyList<PortfolioSummary>> GetSummariesAsync(
-        bool includeArchived,
-        CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<PortfolioSummary>> GetSummariesAsync(bool includeArchived, CancellationToken cancellationToken = default)
     {
         using var unitOfWork = unitOfWorkFactory.Create();
 
@@ -39,9 +37,7 @@ public sealed class PortfolioService(IUnitOfWorkFactory unitOfWorkFactory, IMess
             .ToList();
     }
 
-    public async Task<PortfolioSummary> CreatePortfolioAsync(
-        CreatePortfolioRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<PortfolioSummary> CreatePortfolioAsync(CreatePortfolioRequest request, CancellationToken cancellationToken = default)
     {
         ValidateName(request.Name, "портфеля");
 
@@ -109,10 +105,7 @@ public sealed class PortfolioService(IUnitOfWorkFactory unitOfWorkFactory, IMess
 
             // Правило 8: портфель с историей удалить нельзя, только архивировать.
             if (await unitOfWork.Portfolios.HasHistoryAsync(id, cancellationToken))
-            {
-                throw new BusinessRuleException(
-                    "В портфеле есть позиции или к нему привязаны цели, поэтому его нельзя удалить. Архивируйте портфель.");
-            }
+                throw new BusinessRuleException("В портфеле есть позиции или к нему привязаны цели, поэтому его нельзя удалить. Архивируйте портфель.");
 
             unitOfWork.Portfolios.Remove(portfolio);
             await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -121,9 +114,7 @@ public sealed class PortfolioService(IUnitOfWorkFactory unitOfWorkFactory, IMess
         messenger.Send(new InvestmentsChanged());
     }
 
-    public async Task<PositionSummary> CreatePositionAsync(
-        CreatePositionRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<PositionSummary> CreatePositionAsync(CreatePositionRequest request, CancellationToken cancellationToken = default)
     {
         Position position;
 
@@ -206,10 +197,7 @@ public sealed class PortfolioService(IUnitOfWorkFactory unitOfWorkFactory, IMess
 
             // Правило 8: позицию со сделками удалить нельзя, только архивировать.
             if (await unitOfWork.Positions.HasHistoryAsync(id, cancellationToken))
-            {
-                throw new BusinessRuleException(
-                    "По позиции есть сделки, поэтому её нельзя удалить. Архивируйте позицию.");
-            }
+                throw new BusinessRuleException("По позиции есть сделки, поэтому её нельзя удалить. Архивируйте позицию.");
 
             unitOfWork.Positions.Remove(position);
             await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -218,19 +206,11 @@ public sealed class PortfolioService(IUnitOfWorkFactory unitOfWorkFactory, IMess
         messenger.Send(new InvestmentsChanged());
     }
 
-    private static async Task<Portfolio> GetPortfolioAsync(
-        IUnitOfWork unitOfWork,
-        int id,
-        CancellationToken cancellationToken)
-        => await unitOfWork.Portfolios.GetByIdAsync(id, cancellationToken)
-           ?? throw new NotFoundException("Портфель не найден.");
+    private static async Task<Portfolio> GetPortfolioAsync(IUnitOfWork unitOfWork, int id, CancellationToken cancellationToken)
+        => await unitOfWork.Portfolios.GetByIdAsync(id, cancellationToken) ?? throw new NotFoundException("Портфель не найден.");
 
-    private static async Task<Position> GetPositionAsync(
-        IUnitOfWork unitOfWork,
-        int id,
-        CancellationToken cancellationToken)
-        => await unitOfWork.Positions.GetByIdAsync(id, cancellationToken)
-           ?? throw new NotFoundException("Позиция не найдена.");
+    private static async Task<Position> GetPositionAsync(IUnitOfWork unitOfWork, int id, CancellationToken cancellationToken)
+        => await unitOfWork.Positions.GetByIdAsync(id, cancellationToken) ?? throw new NotFoundException("Позиция не найдена.");
 
     private static void ValidateName(string name, string what)
     {

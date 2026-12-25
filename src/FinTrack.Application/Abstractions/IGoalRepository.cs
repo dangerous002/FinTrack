@@ -2,6 +2,4 @@
 
 namespace FinTrack.Application.Abstractions;
 
-public interface IGoalRepository : IRepository<Goal>
-{
-}
+public interface IGoalRepository : IRepository<Goal> { }

@@ -25,6 +25,7 @@ public sealed class AssetService(IUnitOfWorkFactory unitOfWorkFactory, IMessenge
         var active = assets
             .Where(a => a.Status != AssetStatus.Sold)
             .OrderBy(a => a.Name);
+
         var sold = assets
             .Where(a => a.Status == AssetStatus.Sold)
             .OrderByDescending(a => a.SaleDate)
@@ -173,6 +174,7 @@ public sealed class AssetService(IUnitOfWorkFactory unitOfWorkFactory, IMessenge
 
         messenger.Send(new AssetsChanged());
         messenger.Send(new TransactionsChanged());
+
         if (categoryCreated)
             messenger.Send(new CategoriesChanged());
     }

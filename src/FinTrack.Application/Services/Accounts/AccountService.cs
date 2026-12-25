@@ -29,12 +29,8 @@ public sealed class AccountService(IUnitOfWorkFactory unitOfWorkFactory, IMessen
         {
             AddTo(byAccount, transaction.AccountId, transaction);
 
-            if (transaction.Type == TransactionType.Transfer
-                && transaction.TargetAccountId is { } target
-                && target != transaction.AccountId)
-            {
+            if (transaction.Type == TransactionType.Transfer && transaction.TargetAccountId is { } target && target != transaction.AccountId)
                 AddTo(byAccount, target, transaction);
-            }
         }
 
         return accounts
@@ -116,10 +112,7 @@ public sealed class AccountService(IUnitOfWorkFactory unitOfWorkFactory, IMessen
 
             // Правило 8: счёт с историей удалить нельзя, только архивировать.
             if (await unitOfWork.Accounts.HasHistoryAsync(id, cancellationToken))
-            {
-                throw new BusinessRuleException(
-                    "По счёту есть операции или сделки, поэтому его нельзя удалить. Архивируйте счёт.");
-            }
+                throw new BusinessRuleException("По счёту есть операции или сделки, поэтому его нельзя удалить. Архивируйте счёт.");
 
             unitOfWork.Accounts.Remove(account);
             await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -128,12 +121,8 @@ public sealed class AccountService(IUnitOfWorkFactory unitOfWorkFactory, IMessen
         messenger.Send(new AccountsChanged());
     }
 
-    private static async Task<Account> GetAccountAsync(
-        IUnitOfWork unitOfWork,
-        int id,
-        CancellationToken cancellationToken)
-        => await unitOfWork.Accounts.GetByIdAsync(id, cancellationToken)
-           ?? throw new NotFoundException("Счёт не найден.");
+    private static async Task<Account> GetAccountAsync(IUnitOfWork unitOfWork, int id, CancellationToken cancellationToken)
+        => await unitOfWork.Accounts.GetByIdAsync(id, cancellationToken) ?? throw new NotFoundException("Счёт не найден.");
 
     private static void Validate(string name, AccountType type, decimal? interestRate, int? termMonths)
     {

@@ -86,8 +86,7 @@ public sealed class TransactionService(IUnitOfWorkFactory unitOfWorkFactory, IMe
 
         using (var unitOfWork = unitOfWorkFactory.Create())
         {
-            var existing = await unitOfWork.Transactions.GetByIdAsync(request.Id, cancellationToken)
-                           ?? throw new NotFoundException("Операция не найдена.");
+            var existing = await unitOfWork.Transactions.GetByIdAsync(request.Id, cancellationToken) ?? throw new NotFoundException("Операция не найдена.");
 
             var lookup = await LoadLookupAsync(unitOfWork, cancellationToken);
             Validate(candidate, lookup, existing);
@@ -111,8 +110,7 @@ public sealed class TransactionService(IUnitOfWorkFactory unitOfWorkFactory, IMe
     {
         using (var unitOfWork = unitOfWorkFactory.Create())
         {
-            var transaction = await unitOfWork.Transactions.GetByIdAsync(id, cancellationToken)
-                              ?? throw new NotFoundException("Операция не найдена.");
+            var transaction = await unitOfWork.Transactions.GetByIdAsync(id, cancellationToken) ?? throw new NotFoundException("Операция не найдена.");
 
             unitOfWork.Transactions.Remove(transaction);
             await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -127,18 +125,14 @@ public sealed class TransactionService(IUnitOfWorkFactory unitOfWorkFactory, IMe
         // Правила 1 и 4: проверяются по самой операции.
         transaction.EnsureValid();
 
-        var account = lookup.Accounts.GetValueOrDefault(transaction.AccountId)
-                      ?? throw new NotFoundException("Счёт не найден.");
+        var account = lookup.Accounts.GetValueOrDefault(transaction.AccountId) ?? throw new NotFoundException("Счёт не найден.");
 
         if (account.IsArchived && existing?.AccountId != transaction.AccountId)
-        {
             throw new BusinessRuleException("Нельзя добавить операцию на архивный счёт.");
-        }
 
         if (transaction.TargetAccountId is { } targetId)
         {
-            var target = lookup.Accounts.GetValueOrDefault(targetId)
-                         ?? throw new NotFoundException("Счёт назначения не найден.");
+            var target = lookup.Accounts.GetValueOrDefault(targetId) ?? throw new NotFoundException("Счёт назначения не найден.");
 
             if (target.IsArchived && existing?.TargetAccountId != targetId)
                 throw new BusinessRuleException("Нельзя перевести деньги на архивный счёт.");
@@ -153,16 +147,13 @@ public sealed class TransactionService(IUnitOfWorkFactory unitOfWorkFactory, IMe
 
         if (transaction.CategoryId is { } categoryId)
         {
-            var category = lookup.Categories.GetValueOrDefault(categoryId)
-                           ?? throw new NotFoundException("Категория не найдена.");
+            var category = lookup.Categories.GetValueOrDefault(categoryId) ?? throw new NotFoundException("Категория не найдена.");
 
             if (category.IsArchived && existing?.CategoryId != categoryId)
                 throw new BusinessRuleException("Нельзя выбрать архивную категорию.");
 
             // Правило 2: вид категории совпадает с типом операции.
-            var expectedKind = transaction.Type == TransactionType.Income
-                ? CategoryKind.Income
-                : CategoryKind.Expense;
+            var expectedKind = transaction.Type == TransactionType.Income ? CategoryKind.Income : CategoryKind.Expense;
 
             if (category.Kind != expectedKind)
                 throw new BusinessRuleException(transaction.Type == TransactionType.Income ? "Для дохода нужна категория дохода." : "Для расхода нужна категория расхода.");

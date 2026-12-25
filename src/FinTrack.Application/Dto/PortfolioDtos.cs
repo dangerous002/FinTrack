@@ -2,9 +2,12 @@
 
 namespace FinTrack.Application.Dto;
 
-public sealed record CreatePortfolioRequest(string Name);
+public sealed record CreatePortfolioRequest(
+    string Name);
 
-public sealed record UpdatePortfolioRequest(int Id, string Name);
+public sealed record UpdatePortfolioRequest(
+    int Id, 
+    string Name);
 
 public sealed record CreatePositionRequest(
     int PortfolioId,
@@ -13,7 +16,9 @@ public sealed record CreatePositionRequest(
     decimal CurrentPrice);
 
 /// <summary>Тип инструмента после создания не меняется, цена вводится отдельно.</summary>
-public sealed record UpdatePositionRequest(int Id, string Name);
+public sealed record UpdatePositionRequest(
+    int Id, 
+    string Name);
 
 public sealed record PositionSummary(
     int Id,

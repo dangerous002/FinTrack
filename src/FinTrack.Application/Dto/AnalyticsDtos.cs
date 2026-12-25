@@ -33,4 +33,6 @@ public sealed record NetWorthDto(
     decimal AssetsValue = 0m);
 
 /// <summary>Чистый капитал на конец месяца (<paramref name="Month"/> — первый день месяца).</summary>
-public sealed record NetWorthPointDto(DateOnly Month, decimal Value);
+public sealed record NetWorthPointDto(
+    DateOnly Month, 
+    decimal Value);
