@@ -1,5 +1,4 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
-using FinTrack.Application.Demo;
 using FinTrack.Application.Services;
 using FinTrack.Domain.Forecasting;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,7 +21,6 @@ public static class DependencyInjection
         services.AddTransient<IAssetService, AssetService>();
         services.AddTransient<IForecastStrategy, AverageForecastStrategy>();
         services.AddTransient<IForecastService, ForecastService>();
-        services.AddTransient<DemoDataSeeder>();
 
         // Сервисы (AccountService и др.) регистрируются здесь по мере появления.
         return services;
