@@ -21,7 +21,8 @@
                               Content="Показать архивные"
                               FontWeight="Medium"
                               Foreground="{DynamicResource TextSecondaryBrush}"
-                              IsChecked="{Binding ShowArchived}"/>
+                              IsChecked="{Binding ShowArchived}"
+                              Style="{StaticResource ArchiveCheckBoxStyle}"/>
                     <Button Command="{Binding AddCommand}"
                             Content="+ Счёт"
                             Style="{StaticResource PrimaryButtonStyle}"/>
