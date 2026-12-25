@@ -12,6 +12,7 @@ public static class PresentationServiceExtensions
         services.AddSingleton<INavigationService, NavigationService>();
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<IThemeService, ThemeService>();
+
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
 
@@ -23,13 +24,9 @@ public static class PresentationServiceExtensions
         services.AddTransient<GoalsViewModel>();
         services.AddTransient<AnalyticsViewModel>();
         services.AddTransient<AssetsViewModel>();
+        services.AddTransient<SellAssetViewModel>();
         services.AddTransient<SettingsViewModel>();
         services.AddSingleton<PeriodSelectorViewModel>();
-        services.AddTransient<NetWorthWidgetViewModel>();
-        services.AddTransient<ExpensesByCategoryWidgetViewModel>();
-        services.AddTransient<IncomeExpenseWidgetViewModel>();
-        services.AddTransient<AccountsWidgetViewModel>();
-        services.AddTransient<RecentTransactionsWidgetViewModel>();
 
         services.AddTransient<AccountEditViewModel>();
         services.AddTransient<CategoryEditViewModel>();
@@ -39,15 +36,18 @@ public static class PresentationServiceExtensions
         services.AddTransient<PriceEditViewModel>();
         services.AddTransient<DealEditViewModel>();
         services.AddTransient<GoalEditViewModel>();
-
         services.AddTransient<AssetEditViewModel>();
-        services.AddTransient<SellAssetViewModel>();
 
         services.AddTransient<InvestmentsWidgetViewModel>();
         services.AddTransient<NetWorthHistoryWidgetViewModel>();
         services.AddTransient<ForecastWidgetViewModel>();
         services.AddTransient<GoalsWidgetViewModel>();
         services.AddTransient<AssetsWidgetViewModel>();
+        services.AddTransient<NetWorthWidgetViewModel>();
+        services.AddTransient<ExpensesByCategoryWidgetViewModel>();
+        services.AddTransient<IncomeExpenseWidgetViewModel>();
+        services.AddTransient<AccountsWidgetViewModel>();
+        services.AddTransient<RecentTransactionsWidgetViewModel>();
 
         services.AddSingleton<LoadErrorReporter>();
         services.AddSingleton<LoadTimingLogger>();

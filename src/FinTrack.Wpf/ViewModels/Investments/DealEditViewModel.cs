@@ -13,21 +13,22 @@ namespace FinTrack.Wpf.ViewModels;
 /// <summary>Покупка или продажа позиции (правила 1, 3, 6, 7 проверяет сервис).</summary>
 public sealed class DealEditViewModel : EditViewModelBase
 {
+    #region Fields
     private readonly IDealService _deals;
     private readonly IAccountService _accounts;
-
     private int? _positionId;
     private string _positionName = string.Empty;
     private InstrumentType _instrumentType = InstrumentType.Stock;
     private decimal _held;
-
     private DealType _type = DealType.Buy;
     private DateTime? _date;
     private string _quantityText = string.Empty;
     private string _priceText = string.Empty;
     private int? _accountId;
     private IReadOnlyList<AccountBalanceDto> _accountOptions = [];
+    #endregion
 
+    #region Constructor
     public DealEditViewModel(IDealService deals, IAccountService accounts, IClock clock)
     {
         _deals = deals;
@@ -37,10 +38,14 @@ public sealed class DealEditViewModel : EditViewModelBase
         LoadOptionsCommand = new AsyncRelayCommand(LoadOptionsAsync);
         LoadOptionsCommand.Execute(null);
     }
+    #endregion
 
-    public override string Title => $"{(IsBuy ? "Покупка" : "Продажа")}: {PositionName}";
-
+    #region Commands
     public IAsyncRelayCommand LoadOptionsCommand { get; }
+    #endregion
+
+    #region Properties
+    public override string Title => $"{(IsBuy ? "Покупка" : "Продажа")}: {PositionName}";
 
     public string PositionName
     {
@@ -127,10 +132,10 @@ public sealed class DealEditViewModel : EditViewModelBase
 
     /// <summary>Сумма сделки: количество × цена; пусто, пока числа введены неверно.</summary>
     public string TotalText
-        => NumberInput.TryParse(QuantityText, out var quantity) && NumberInput.TryParse(PriceText, out var price)
-            ? MoneyConverter.FormatMoney(quantity * price)
-            : string.Empty;
+        => NumberInput.TryParse(QuantityText, out var quantity) && NumberInput.TryParse(PriceText, out var price) ? MoneyConverter.FormatMoney(quantity * price) : string.Empty;
+    #endregion
 
+    #region Methods
     /// <summary>Подготавливает форму для позиции. Цена по умолчанию равна текущей цене позиции.</summary>
     public void Start(PositionSummary position, DealType type)
     {
@@ -170,5 +175,6 @@ public sealed class DealEditViewModel : EditViewModelBase
     private async Task LoadOptionsAsync()
     {
         AccountOptions = await _accounts.GetBalancesAsync(includeArchived: false);
-    }
+    } 
+    #endregion
 }

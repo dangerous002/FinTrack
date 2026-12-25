@@ -11,22 +11,24 @@ namespace FinTrack.Wpf.ViewModels;
 
 public sealed class TransactionsViewModel : PageViewModelBase
 {
+    #region Fields
     private readonly ITransactionService _transactions;
     private readonly IAccountService _accounts;
     private readonly ICategoryService _categories;
     private readonly IDialogService _dialogs;
-
     private IReadOnlyList<TransactionItem> _items = [];
     private int _foundCount;
     private decimal _totalIncome;
     private decimal _totalExpense;
+    #endregion
 
+    #region Constructor
     public TransactionsViewModel(
-        ITransactionService transactions,
-        IAccountService accounts,
-        ICategoryService categories,
-        IDialogService dialogs,
-        IMessenger messenger) : base("Операции")
+    ITransactionService transactions,
+    IAccountService accounts,
+    ICategoryService categories,
+    IDialogService dialogs,
+    IMessenger messenger) : base("Операции")
     {
         _transactions = transactions;
         _accounts = accounts;
@@ -53,18 +55,18 @@ public sealed class TransactionsViewModel : PageViewModelBase
 
         RefreshCommand.Execute(null);
     }
+    #endregion
 
-    public TransactionFilterViewModel Filter { get; }
-
+    #region Commands
     public IAsyncRelayCommand RefreshCommand { get; }
-
     public IAsyncRelayCommand AddCommand { get; }
-
     public IAsyncRelayCommand<TransactionDto> EditCommand { get; }
-
     public IAsyncRelayCommand<TransactionDto> DeleteCommand { get; }
-
     public IRelayCommand ResetFilterCommand { get; }
+    #endregion
+
+    #region Properties
+    public TransactionFilterViewModel Filter { get; }
 
     public IReadOnlyList<TransactionItem> Items
     {
@@ -89,7 +91,9 @@ public sealed class TransactionsViewModel : PageViewModelBase
         get => _totalExpense;
         private set => SetProperty(ref _totalExpense, value);
     }
+    #endregion
 
+    #region Methods
     private void OnFilterChanged(object? sender, EventArgs e) => LoadCommand.Execute(null);
 
     /// <summary>Таблица по текущему фильтру; устаревшие ответы отсекает база.</summary>
@@ -152,5 +156,6 @@ public sealed class TransactionsViewModel : PageViewModelBase
         {
             _dialogs.ShowError(ex.Message);
         }
-    }
+    } 
+    #endregion
 }

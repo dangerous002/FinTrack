@@ -24,6 +24,7 @@ public sealed class ThemeService : IThemeService
 
         if (existing is not null)
             dictionaries.RemoveAt(index);
+
         dictionaries.Insert(index, replacement);
 
         Current = theme;

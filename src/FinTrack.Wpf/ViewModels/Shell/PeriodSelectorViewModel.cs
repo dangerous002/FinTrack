@@ -12,6 +12,7 @@ namespace FinTrack.Wpf.ViewModels;
 /// <summary>Выбор периода (месяц, квартал, год) для дашборда и аналитики; общий для всего приложения.</summary>
 public sealed class PeriodSelectorViewModel : ObservableObject
 {
+    #region Fields
     // Свои названия, а не культура: результат не зависит от настроек системы.
     private static readonly string[] MonthNames =
     [
@@ -25,7 +26,9 @@ public sealed class PeriodSelectorViewModel : ObservableObject
     // Дата внутри выбранного периода: по ней выбирается период при смене вида (месяц/квартал/год).
     private DateOnly _anchor;
     private Period _current;
+    #endregion
 
+    #region Constructor
     public PeriodSelectorViewModel(IClock clock, IMessenger messenger, ISettingsService? settings = null)
     {
         _clock = clock;
@@ -42,15 +45,20 @@ public sealed class PeriodSelectorViewModel : ObservableObject
         TodayCommand = new RelayCommand(GoToToday);
         SelectKindCommand = new RelayCommand<PeriodKind>(SelectKind);
     }
+    #endregion
 
+    #region Commands
+    public IRelayCommand PreviousCommand { get; }
+    public IRelayCommand NextCommand { get; }
+    public IRelayCommand TodayCommand { get; }
+    public IRelayCommand<PeriodKind> SelectKindCommand { get; }
+    #endregion
+
+    #region Properties
     public Period Current => _current;
-
     public PeriodKind Kind => _current.Kind;
-
     public bool IsMonth => Kind == PeriodKind.Month;
-
     public bool IsQuarter => Kind == PeriodKind.Quarter;
-
     public bool IsYear => Kind == PeriodKind.Year;
 
     public string Title => Kind switch
@@ -61,15 +69,9 @@ public sealed class PeriodSelectorViewModel : ObservableObject
     };
 
     public bool CanGoNext => _current.Next().Start <= _clock.Today;
+    #endregion
 
-    public IRelayCommand PreviousCommand { get; }
-
-    public IRelayCommand NextCommand { get; }
-
-    public IRelayCommand TodayCommand { get; }
-
-    public IRelayCommand<PeriodKind> SelectKindCommand { get; }
-
+    #region Methods
     private void GoPrevious()
     {
         var previous = _current.Previous();
@@ -108,5 +110,6 @@ public sealed class PeriodSelectorViewModel : ObservableObject
         NextCommand.NotifyCanExecuteChanged();
 
         _messenger.Send(new PeriodChanged(period));
-    }
+    } 
+    #endregion
 }

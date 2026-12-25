@@ -41,29 +41,19 @@ public sealed class DashboardViewModel : PageViewModelBase
         AddTransactionCommand = new AsyncRelayCommand(AddTransactionAsync);
     }
 
-    public AssetsWidgetViewModel Assets { get; }
-
-    public NetWorthHistoryWidgetViewModel NetWorthHistory { get; }
-
-    public ForecastWidgetViewModel Forecast { get; }
-
-    public GoalsWidgetViewModel Goals { get; }
-
-    public InvestmentsWidgetViewModel Investments { get; }
-
-    public PeriodSelectorViewModel Period { get; }
-
-    public NetWorthWidgetViewModel NetWorth { get; }
-
-    public ExpensesByCategoryWidgetViewModel Expenses { get; }
-
-    public IncomeExpenseWidgetViewModel IncomeExpense { get; }
-
-    public AccountsWidgetViewModel Accounts { get; }
-
-    public RecentTransactionsWidgetViewModel RecentTransactions { get; }
-
     public IAsyncRelayCommand AddTransactionCommand { get; }
+
+    public AssetsWidgetViewModel Assets { get; }
+    public NetWorthHistoryWidgetViewModel NetWorthHistory { get; }
+    public ForecastWidgetViewModel Forecast { get; }
+    public GoalsWidgetViewModel Goals { get; }
+    public InvestmentsWidgetViewModel Investments { get; }
+    public PeriodSelectorViewModel Period { get; }
+    public NetWorthWidgetViewModel NetWorth { get; }
+    public ExpensesByCategoryWidgetViewModel Expenses { get; }
+    public IncomeExpenseWidgetViewModel IncomeExpense { get; }
+    public AccountsWidgetViewModel Accounts { get; }
+    public RecentTransactionsWidgetViewModel RecentTransactions { get; }
 
     private async Task AddTransactionAsync()
     {

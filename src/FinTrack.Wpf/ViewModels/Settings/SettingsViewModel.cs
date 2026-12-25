@@ -9,19 +9,17 @@ namespace FinTrack.Wpf.ViewModels;
 /// <summary>Экран «Настройки»: период по умолчанию, а также где лежат данные и журнал.</summary>
 public sealed class SettingsViewModel : PageViewModelBase
 {
-    public const string SaveFailedMessage =
-        "Не удалось сохранить настройки. Проверьте права на папку с данными и свободное место на диске.";
-
+    #region Fields
+    public const string SaveFailedMessage = "Не удалось сохранить настройки. Проверьте права на папку с данными и свободное место на диске.";
     private readonly ISettingsService _settings;
     private readonly IDialogService _dialogs;
-
     private PeriodKind _defaultPeriodKind;
-
     private readonly IThemeService _themeService;
     private AppTheme _theme;
+    #endregion
 
-    public SettingsViewModel(ISettingsService settings, IDialogService dialogs, IThemeService themeService)
-        : base("Настройки")
+    #region Constructor
+    public SettingsViewModel(ISettingsService settings, IDialogService dialogs, IThemeService themeService) : base("Настройки")
     {
         _settings = settings;
         _dialogs = dialogs;
@@ -35,26 +33,25 @@ public sealed class SettingsViewModel : PageViewModelBase
         SelectPeriodKindCommand = new RelayCommand<PeriodKind>(SelectPeriodKind);
         SelectThemeCommand = new RelayCommand<AppTheme>(SelectTheme);
     }
+    #endregion
 
+    #region Commands
     public IRelayCommand<PeriodKind> SelectPeriodKindCommand { get; }
-
-    public bool IsMonth => _defaultPeriodKind == PeriodKind.Month;
-
-    public bool IsQuarter => _defaultPeriodKind == PeriodKind.Quarter;
-
-    public bool IsYear => _defaultPeriodKind == PeriodKind.Year;
-
     public IRelayCommand<AppTheme> SelectThemeCommand { get; }
+    #endregion
 
+    #region Properties
+    public bool IsMonth => _defaultPeriodKind == PeriodKind.Month;
+    public bool IsQuarter => _defaultPeriodKind == PeriodKind.Quarter;
+    public bool IsYear => _defaultPeriodKind == PeriodKind.Year;
     public bool IsLightTheme => _theme == AppTheme.Light;
-
     public bool IsDarkTheme => _theme == AppTheme.Dark;
-
     /// <summary>Папка, где лежат база данных (fintrack.db) и файл настроек.</summary>
     public string DataFolder { get; }
-
     public string LogFolder { get; }
+    #endregion
 
+    #region Methods
     private void SelectPeriodKind(PeriodKind kind)
     {
         if (kind == _defaultPeriodKind)
@@ -111,5 +108,6 @@ public sealed class SettingsViewModel : PageViewModelBase
         OnPropertyChanged(nameof(IsMonth));
         OnPropertyChanged(nameof(IsQuarter));
         OnPropertyChanged(nameof(IsYear));
-    }
+    } 
+    #endregion
 }

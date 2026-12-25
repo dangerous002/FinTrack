@@ -27,8 +27,6 @@ public sealed class LoadTimingLogger
             return;
 
         var milliseconds = (int)message.Elapsed.TotalMilliseconds;
-        _logger.Info(message.Elapsed > Limit
-            ? $"Загрузка {message.Name}: {milliseconds} мс — ПРЕВЫШЕН предел 1 с (ТЗ 4.2)"
-            : $"Загрузка {message.Name}: {milliseconds} мс");
+        _logger.Info(message.Elapsed > Limit ? $"Загрузка {message.Name}: {milliseconds} мс — ПРЕВЫШЕН предел 1 с (ТЗ 4.2)" : $"Загрузка {message.Name}: {milliseconds} мс");
     }
 }

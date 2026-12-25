@@ -35,12 +35,10 @@ public sealed class MainViewModel : ViewModelBase
         _navigation.NavigateTo(Items[0].PageType);
     }
 
-    public IReadOnlyList<NavigationItem> Items { get; }
-
-    public NavigationItem SettingsItem { get; }
-
     public IRelayCommand<NavigationItem> NavigateCommand { get; }
 
+    public IReadOnlyList<NavigationItem> Items { get; }
+    public NavigationItem SettingsItem { get; }
     public PageViewModelBase? CurrentPage => _navigation.Current;
 
     private void OnNavigated(object? sender, EventArgs e)

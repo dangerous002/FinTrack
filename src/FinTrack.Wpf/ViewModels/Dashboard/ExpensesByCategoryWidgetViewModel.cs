@@ -11,17 +11,19 @@ namespace FinTrack.Wpf.ViewModels.Dashboard;
 /// <summary>Виджет «Расходы по категориям»: кольцевая диаграмма, итог и изменение к прошлому периоду.</summary>
 public sealed class ExpensesByCategoryWidgetViewModel : ReloadableViewModel
 {
+    #region Fields
     private const int LegendSize = 6;
-
     private readonly IAnalyticsService _analytics;
     private readonly PeriodSelectorViewModel _period;
-
     private ISeries[] _series = [];
     private IReadOnlyList<CategoryExpenseDto> _legend = [];
     private decimal _total;
     private decimal? _changePercent;
     private string _trendText = string.Empty;
 
+    #endregion
+
+    #region Constructor
     public ExpensesByCategoryWidgetViewModel(IAnalyticsService analytics, PeriodSelectorViewModel period, IMessenger messenger)
     {
         _analytics = analytics;
@@ -34,7 +36,9 @@ public sealed class ExpensesByCategoryWidgetViewModel : ReloadableViewModel
 
         LoadCommand.Execute(null);
     }
+    #endregion
 
+    #region Properties
     /// <summary>Секторы кольца: по одному на категорию верхнего уровня.</summary>
     public ISeries[] Series
     {
@@ -74,7 +78,9 @@ public sealed class ExpensesByCategoryWidgetViewModel : ReloadableViewModel
         get => _trendText;
         private set => SetProperty(ref _trendText, value);
     }
+    #endregion
 
+    #region Methods
     protected override async Task<Action> LoadCoreAsync()
     {
         var period = _period.Current;
@@ -90,5 +96,6 @@ public sealed class ExpensesByCategoryWidgetViewModel : ReloadableViewModel
                 ? $"{TextFormats.Percent(percent)} {TextFormats.ComparedToPrevious(period.Kind)}"
                 : string.Empty;
         };
-    }
+    } 
+    #endregion
 }

@@ -10,11 +10,9 @@ namespace FinTrack.Wpf.Charts;
 /// </summary>
 public static class ChartStyling
 {
-    public static readonly DependencyProperty ThemedProperty = DependencyProperty.RegisterAttached(
-        "Themed", typeof(bool), typeof(ChartStyling), new PropertyMetadata(false, OnThemedChanged));
+    public static readonly DependencyProperty ThemedProperty = DependencyProperty.RegisterAttached("Themed", typeof(bool), typeof(ChartStyling), new PropertyMetadata(false, OnThemedChanged));
 
     public static bool GetThemed(DependencyObject element) => (bool)element.GetValue(ThemedProperty);
-
     public static void SetThemed(DependencyObject element, bool value) => element.SetValue(ThemedProperty, value);
 
     private static void OnThemedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

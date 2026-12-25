@@ -11,17 +11,18 @@ namespace FinTrack.Wpf.ViewModels.Dashboard;
 /// <summary>Виджет «Динамика капитала»: линия по месяцам и линия тренда.</summary>
 public sealed class NetWorthHistoryWidgetViewModel : ReloadableViewModel
 {
+    #region Fields
     private readonly INetWorthService _netWorth;
     private readonly PeriodSelectorViewModel _period;
     private readonly IClock _clock;
-
     private ISeries[] _series = [];
     private Axis[] _xAxes = [];
     private Axis[] _yAxes = [];
     private bool _hasData;
+    #endregion
 
-    public NetWorthHistoryWidgetViewModel(
-        INetWorthService netWorth, PeriodSelectorViewModel period, IClock clock, IMessenger messenger)
+    #region Constructor
+    public NetWorthHistoryWidgetViewModel(INetWorthService netWorth, PeriodSelectorViewModel period, IClock clock, IMessenger messenger)
     {
         _netWorth = netWorth;
         _period = period;
@@ -34,7 +35,9 @@ public sealed class NetWorthHistoryWidgetViewModel : ReloadableViewModel
 
         LoadCommand.Execute(null);
     }
+    #endregion
 
+    #region Properties
     public ISeries[] Series
     {
         get => _series;
@@ -59,7 +62,9 @@ public sealed class NetWorthHistoryWidgetViewModel : ReloadableViewModel
         get => _hasData;
         private set => SetProperty(ref _hasData, value);
     }
+    #endregion
 
+    #region Methods
     protected override async Task<Action> LoadCoreAsync()
     {
         var points = await _netWorth.GetHistoryAsync(_period.Current, _clock.Today);
@@ -72,5 +77,6 @@ public sealed class NetWorthHistoryWidgetViewModel : ReloadableViewModel
             YAxes = model.YAxes;
             HasData = points.Any(p => p.Value != 0m);
         };
-    }
+    } 
+    #endregion
 }

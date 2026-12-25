@@ -13,16 +13,17 @@ public sealed record GoalWidgetItem(string Name, double Percent, string PercentT
 /// <summary>Виджет «Цели»: три ближайшие к достижению незавершённые цели и сводка.</summary>
 public sealed class GoalsWidgetViewModel : ReloadableViewModel
 {
+    #region Fields
     private const int ItemsCount = 3;
     private static readonly CultureInfo Russian = new("ru-RU");
-
     private readonly IGoalService _goals;
     private readonly IClock _clock;
-
     private IReadOnlyList<GoalWidgetItem> _items = [];
     private string _summaryText = string.Empty;
     private bool _hasData;
+    #endregion
 
+    #region Constructor
     public GoalsWidgetViewModel(IGoalService goals, IClock clock, IMessenger messenger)
     {
         _goals = goals;
@@ -36,7 +37,9 @@ public sealed class GoalsWidgetViewModel : ReloadableViewModel
 
         LoadCommand.Execute(null);
     }
+    #endregion
 
+    #region Properties
     public IReadOnlyList<GoalWidgetItem> Items
     {
         get => _items;
@@ -56,7 +59,9 @@ public sealed class GoalsWidgetViewModel : ReloadableViewModel
         get => _hasData;
         private set => SetProperty(ref _hasData, value);
     }
+    #endregion
 
+    #region Methods
     protected override async Task<Action> LoadCoreAsync()
     {
         var goals = await _goals.GetProgressAsync(_clock.Today);
@@ -77,5 +82,6 @@ public sealed class GoalsWidgetViewModel : ReloadableViewModel
             HasData = goals.Count > 0;
             SummaryText = $"Достигнуто {goals.Count(g => g.Status == GoalStatus.Achieved)} из {goals.Count}";
         };
-    }
+    } 
+    #endregion
 }

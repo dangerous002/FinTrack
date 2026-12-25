@@ -10,9 +10,7 @@ namespace FinTrack.Wpf.Charts;
 /// </summary>
 public static class ChartTheme
 {
-    private sealed record Palette(
-        SKColor Income, SKColor Expense, SKColor Trend, SKColor Text, SKColor Grid, SKColor NetWorth,
-        SKColor Legend, SKColor TooltipText, SKColor TooltipBackground)
+    private sealed record Palette(SKColor Income, SKColor Expense, SKColor Trend, SKColor Text, SKColor Grid, SKColor NetWorth, SKColor Legend, SKColor TooltipText, SKColor TooltipBackground)
     {
         public static readonly Palette Light = new(
             SKColor.Parse("#1B7F4B"),
@@ -67,19 +65,22 @@ public static class ChartTheme
         => new(color.R, color.G, color.B, color.A);
 
     /// <summary>Новая заливка. Кисть нельзя делить между сериями, поэтому всегда новый экземпляр.</summary>
-    public static SolidColorPaint Fill(SKColor color) => new(color);
+    public static SolidColorPaint Fill(SKColor color) 
+        => new(color);
 
-    public static SolidColorPaint Line(SKColor color, float width) => new(color, width);
+    public static SolidColorPaint Line(SKColor color, float width) 
+        => new(color, width);
 
     // Для самих диаграмм (не для серий): каждая диаграмма получает свой экземпляр.
-    public static SolidColorPaint CreateLegendTextPaint() => Fill(_palette.Legend);
+    public static SolidColorPaint CreateLegendTextPaint() 
+        => Fill(_palette.Legend);
 
-    public static SolidColorPaint CreateTooltipTextPaint() => Fill(_palette.TooltipText);
+    public static SolidColorPaint CreateTooltipTextPaint() 
+        => Fill(_palette.TooltipText);
 
-    public static SolidColorPaint CreateTooltipBackgroundPaint() => Fill(_palette.TooltipBackground);
+    public static SolidColorPaint CreateTooltipBackgroundPaint() 
+        => Fill(_palette.TooltipBackground);
 
     private static SKColor Read(System.Windows.Application app, string key, SKColor fallback)
-        => app.TryFindResource(key) is System.Windows.Media.SolidColorBrush brush
-            ? ToSkColor(brush.Color)
-            : fallback;
+        => app.TryFindResource(key) is System.Windows.Media.SolidColorBrush brush ? ToSkColor(brush.Color) : fallback;
 }

@@ -17,18 +17,12 @@ public sealed class GoalItem
     }
 
     public GoalProgressDto Goal { get; }
-
     public string Name => Goal.Name;
-
     public bool IsInProgress => Goal.Status == GoalStatus.InProgress;
-
     public bool IsAchieved => Goal.Status == GoalStatus.Achieved;
-
     public bool IsOverdue => Goal.Status == GoalStatus.Overdue;
-
     /// <summary>«Счёт «Накопительный»» или «Портфель «Акции»».</summary>
     public string SourceText => $"{(Goal.AccountId is not null ? "Счёт" : "Портфель")} «{Goal.SourceName}»";
-
     public string DeadlineText => $"до {TextFormats.ShortDate(Goal.Deadline, _today)}";
 
     /// <summary>Для достигнутой цели пусто: срок уже не важен.</summary>
@@ -55,14 +49,10 @@ public sealed class GoalItem
 
     /// <summary>Для полосы прогресса (0–100).</summary>
     public double Percent => (double)Goal.Percent;
-
     // Пока не 100 % — округляем вниз, чтобы «100 %» значило «достигнута».
     public string PercentText => $"{(int)Math.Floor(Goal.Percent)}\u00A0%";
-
     public string CurrentText => MoneyConverter.FormatMoney(Goal.Current);
-
     public string TargetText => MoneyConverter.FormatMoney(Goal.TargetAmount);
-
     /// <summary>Главная подсказка карточки: сколько откладывать в месяц.</summary>
     public string ContributionText => Goal.Status switch
     {

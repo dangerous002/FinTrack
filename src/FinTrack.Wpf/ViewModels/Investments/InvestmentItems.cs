@@ -13,9 +13,7 @@ internal static class InvestmentFormats
         if (invested == 0m && value == 0m)
             return "—";
 
-        return percent is { } p
-            ? $"{TextFormats.SignedMoney(profit)} ({TextFormats.Percent(p)})"
-            : TextFormats.SignedMoney(profit);
+        return percent is { } p ? $"{TextFormats.SignedMoney(profit)} ({TextFormats.Percent(p)})" : TextFormats.SignedMoney(profit);
     }
 
     public static string InstrumentName(InstrumentType type) => type switch
@@ -37,31 +35,18 @@ public sealed class PositionRowItem
     }
 
     public PositionSummary Position { get; }
-
     public string Name => Position.Name;
-
     public string TypeName => InvestmentFormats.InstrumentName(Position.InstrumentType);
-
     public bool IsArchived => Position.IsArchived;
-
     /// <summary>Есть что продавать: кнопка «Продать» доступна только тогда.</summary>
     public bool HasHoldings => Position.Quantity > 0m;
-
     public string QuantityText => NumberInput.ToText(Position.Quantity);
-
     public string AveragePriceText => Position.Quantity > 0m ? MoneyConverter.FormatMoney(Position.AveragePrice) : "—";
-
     public string InvestedText => MoneyConverter.FormatMoney(Position.Invested);
-
     public string PriceText => MoneyConverter.FormatMoney(Position.CurrentPrice);
-
     public string ValueText => MoneyConverter.FormatMoney(Position.Value);
-
-    public string ProfitText
-        => InvestmentFormats.Profit(Position.Invested, Position.Value, Position.Profit, Position.ProfitPercent);
-
+    public string ProfitText => InvestmentFormats.Profit(Position.Invested, Position.Value, Position.Profit, Position.ProfitPercent);
     public bool IsProfit => Position.Profit > 0m;
-
     public bool IsLoss => Position.Profit < 0m;
 }
 
@@ -75,25 +60,14 @@ public sealed class PortfolioItem
     }
 
     public PortfolioSummary Summary { get; }
-
     public int Id => Summary.Id;
-
     public string Name => Summary.Name;
-
     public bool IsArchived => Summary.IsArchived;
-
     public IReadOnlyList<PositionRowItem> Positions { get; }
-
     public bool HasNoPositions => Positions.Count == 0;
-
     public string InvestedText => MoneyConverter.FormatMoney(Summary.Invested);
-
     public string ValueText => MoneyConverter.FormatMoney(Summary.Value);
-
-    public string ProfitText
-        => InvestmentFormats.Profit(Summary.Invested, Summary.Value, Summary.Profit, Summary.ProfitPercent);
-
+    public string ProfitText => InvestmentFormats.Profit(Summary.Invested, Summary.Value, Summary.Profit, Summary.ProfitPercent);
     public bool IsProfit => Summary.Profit > 0m;
-
     public bool IsLoss => Summary.Profit < 0m;
 }

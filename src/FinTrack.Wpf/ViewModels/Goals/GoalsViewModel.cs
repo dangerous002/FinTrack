@@ -11,16 +11,17 @@ namespace FinTrack.Wpf.ViewModels;
 
 public sealed class GoalsViewModel : PageViewModelBase
 {
+    #region Fields
     private readonly IGoalService _goals;
     private readonly IDialogService _dialogs;
     private readonly IClock _clock;
-
     private IReadOnlyList<GoalItem> _items = [];
     private string _achievedText = string.Empty;
     private string _monthlyTotalText = string.Empty;
+    #endregion
 
-    public GoalsViewModel(IGoalService goals, IDialogService dialogs, IClock clock, IMessenger messenger)
-        : base("Цели")
+    #region Constructor
+    public GoalsViewModel(IGoalService goals, IDialogService dialogs, IClock clock, IMessenger messenger) : base("Цели")
     {
         _goals = goals;
         _dialogs = dialogs;
@@ -38,13 +39,15 @@ public sealed class GoalsViewModel : PageViewModelBase
 
         LoadCommand.Execute(null);
     }
+    #endregion
 
+    #region Commands
     public IAsyncRelayCommand AddCommand { get; }
-
     public IAsyncRelayCommand<GoalItem> EditCommand { get; }
-
     public IAsyncRelayCommand<GoalItem> DeleteCommand { get; }
+    #endregion
 
+    #region Properties
     public IReadOnlyList<GoalItem> Items
     {
         get => _items;
@@ -70,7 +73,9 @@ public sealed class GoalsViewModel : PageViewModelBase
         get => _monthlyTotalText;
         private set => SetProperty(ref _monthlyTotalText, value);
     }
+    #endregion
 
+    #region Methods
     protected override async Task<Action> LoadCoreAsync()
     {
         var today = _clock.Today;
@@ -120,5 +125,6 @@ public sealed class GoalsViewModel : PageViewModelBase
         {
             _dialogs.ShowError(ex.Message);
         }
-    }
+    } 
+    #endregion
 }

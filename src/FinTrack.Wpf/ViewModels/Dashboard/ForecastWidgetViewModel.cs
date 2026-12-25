@@ -11,6 +11,7 @@ namespace FinTrack.Wpf.ViewModels.Dashboard;
 /// <summary>Виджет «Прогноз расходов»: ожидаемые траты на следующий месяц и самые крупные категории.</summary>
 public sealed class ForecastWidgetViewModel : ReloadableViewModel
 {
+    #region Fields
     private const int ItemsCount = 4;
 
     private static readonly string[] MonthNames =
@@ -27,7 +28,9 @@ public sealed class ForecastWidgetViewModel : ReloadableViewModel
     private string _monthText = string.Empty;
     private string _changeText = string.Empty;
     private IReadOnlyList<ForecastItemDto> _items = [];
+    #endregion
 
+    #region Constructor
     public ForecastWidgetViewModel(IForecastService forecast, IClock clock, IMessenger messenger)
     {
         _forecast = forecast;
@@ -39,7 +42,9 @@ public sealed class ForecastWidgetViewModel : ReloadableViewModel
 
         LoadCommand.Execute(null);
     }
+    #endregion
 
+    #region Properties
     public decimal Total
     {
         get => _total;
@@ -73,7 +78,9 @@ public sealed class ForecastWidgetViewModel : ReloadableViewModel
         get => _items;
         private set => SetProperty(ref _items, value);
     }
+    #endregion
 
+    #region Methods
     protected override async Task<Action> LoadCoreAsync()
     {
         var forecast = await _forecast.GetNextMonthExpensesAsync(_clock.Today);
@@ -92,5 +99,6 @@ public sealed class ForecastWidgetViewModel : ReloadableViewModel
 
     /// <summary>«на декабрь 2026».</summary>
     internal static string FormatMonth(DateOnly month)
-        => $"на {MonthNames[month.Month - 1]} {month.Year}";
+        => $"на {MonthNames[month.Month - 1]} {month.Year}"; 
+    #endregion
 }

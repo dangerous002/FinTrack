@@ -10,16 +10,14 @@ namespace FinTrack.Wpf.ViewModels;
 
 public sealed class TransactionEditViewModel : EditViewModelBase
 {
+    #region Fields
     // Десятичный разделитель — запятая; пробелы в записи суммы допускаются и отбрасываются.
     private static readonly NumberFormatInfo AmountFormat = new() { NumberDecimalSeparator = "," };
-
     private readonly ITransactionService _transactions;
     private readonly IAccountService _accounts;
     private readonly ICategoryService _categories;
-
     private IReadOnlyList<AccountBalanceDto> _allAccounts = [];
     private IReadOnlyList<CategoryDto> _allCategories = [];
-
     private int? _editingId;
     private TransactionType _type = TransactionType.Expense;
     private DateTime? _date = DateTime.Today;
@@ -28,11 +26,12 @@ public sealed class TransactionEditViewModel : EditViewModelBase
     private int? _targetAccountId;
     private int? _categoryId;
     private string? _note;
-
     private IReadOnlyList<AccountBalanceDto> _accountOptions = [];
     private IReadOnlyList<AccountBalanceDto> _targetAccountOptions = [];
     private IReadOnlyList<CategoryOption> _categoryOptions = [];
+    #endregion
 
+    #region Constructor
     public TransactionEditViewModel(ITransactionService transactions, IAccountService accounts, ICategoryService categories)
     {
         _transactions = transactions;
@@ -42,10 +41,14 @@ public sealed class TransactionEditViewModel : EditViewModelBase
         LoadOptionsCommand = new AsyncRelayCommand(LoadOptionsAsync);
         LoadOptionsCommand.Execute(null);
     }
+    #endregion
 
-    public override string Title => _editingId is not null ? "Изменение операции" : "Новая операция";
-
+    #region Commands
     public IAsyncRelayCommand LoadOptionsCommand { get; }
+    #endregion
+
+    #region Properties
+    public override string Title => _editingId is not null ? "Изменение операции" : "Новая операция";
 
     // ---------- Тип операции ----------
 
@@ -158,7 +161,9 @@ public sealed class TransactionEditViewModel : EditViewModelBase
         get => _categoryOptions;
         private set => SetProperty(ref _categoryOptions, value);
     }
+    #endregion
 
+    #region Methods
     /// <summary>Режим «изменение»: форма заполняется данными существующей операции.</summary>
     public void Load(TransactionDto transaction)
     {
@@ -258,5 +263,6 @@ public sealed class TransactionEditViewModel : EditViewModelBase
             NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign,
             AmountFormat,
             out amount);
-    }
+    } 
+    #endregion
 }

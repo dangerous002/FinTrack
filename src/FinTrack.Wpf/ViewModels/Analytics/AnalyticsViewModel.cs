@@ -43,6 +43,7 @@ public sealed record AnalyticsReport(
 /// <summary>Экран «Аналитика»: показатели периода, динамика капитала, доходы и расходы, категории, прогноз.</summary>
 public sealed class AnalyticsViewModel : PageViewModelBase
 {
+    #region Fields
     private readonly IAnalyticsService _analytics;
     private readonly INetWorthService _netWorth;
     private readonly IForecastService _forecast;
@@ -50,16 +51,18 @@ public sealed class AnalyticsViewModel : PageViewModelBase
     private readonly IClock _clock;
 
     private AnalyticsReport _report = AnalyticsReport.Empty;
+    #endregion
 
+    #region Constructor
     public AnalyticsViewModel(
-        IAnalyticsService analytics,
-        INetWorthService netWorth,
-        IForecastService forecast,
-        IForecastStrategy strategy,
-        PeriodSelectorViewModel period,
-        IClock clock,
-        IMessenger messenger)
-        : base("Аналитика")
+    IAnalyticsService analytics,
+    INetWorthService netWorth,
+    IForecastService forecast,
+    IForecastStrategy strategy,
+    PeriodSelectorViewModel period,
+    IClock clock,
+    IMessenger messenger)
+    : base("Аналитика")
     {
         _analytics = analytics;
         _netWorth = netWorth;
@@ -76,7 +79,9 @@ public sealed class AnalyticsViewModel : PageViewModelBase
 
         LoadCommand.Execute(null);
     }
+    #endregion
 
+    #region Properties
     /// <summary>Тот же выбор периода, что и на главной: период общий для всего приложения.</summary>
     public PeriodSelectorViewModel Period { get; }
 
@@ -85,7 +90,9 @@ public sealed class AnalyticsViewModel : PageViewModelBase
         get => _report;
         private set => SetProperty(ref _report, value);
     }
+    #endregion
 
+    #region Methods
     protected override async Task<Action> LoadCoreAsync()
     {
         var period = Period.Current;
@@ -142,5 +149,6 @@ public sealed class AnalyticsViewModel : PageViewModelBase
             HasExpenses: breakdown.Total > 0m,
             ForecastItems: forecast.Items,
             HasForecast: hasForecast);
-    }
+    } 
+    #endregion
 }

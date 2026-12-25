@@ -11,12 +11,11 @@ namespace FinTrack.Wpf.ViewModels;
 /// <summary>Создание и изменение цели. Привязка (счёт или портфель) выбирается при создании и потом не меняется.</summary>
 public sealed class GoalEditViewModel : EditViewModelBase
 {
+    #region Fields
     private const int DefaultTermMonths = 6;
-
     private readonly IGoalService _goals;
     private readonly IAccountService _accounts;
     private readonly IPortfolioService _portfolios;
-
     private int? _editingId;
     private string _name = string.Empty;
     private string _targetText = string.Empty;
@@ -27,7 +26,9 @@ public sealed class GoalEditViewModel : EditViewModelBase
     private string _bindingCaption = string.Empty;
     private IReadOnlyList<AccountBalanceDto> _accountOptions = [];
     private IReadOnlyList<PortfolioSummary> _portfolioOptions = [];
+    #endregion
 
+    #region Constructor
     public GoalEditViewModel(IGoalService goals, IAccountService accounts, IPortfolioService portfolios, IClock clock)
     {
         _goals = goals;
@@ -38,11 +39,14 @@ public sealed class GoalEditViewModel : EditViewModelBase
         LoadOptionsCommand = new AsyncRelayCommand(LoadOptionsAsync);
         LoadOptionsCommand.Execute(null);
     }
+    #endregion
 
-    public override string Title => IsEditing ? "Изменение цели" : "Новая цель";
-
+    #region Commands
     public IAsyncRelayCommand LoadOptionsCommand { get; }
+    #endregion
 
+    #region Properies
+    public override string Title => IsEditing ? "Изменение цели" : "Новая цель";
     public bool IsEditing => _editingId is not null;
 
     [Required(ErrorMessage = "Введите название цели.")]
@@ -115,13 +119,9 @@ public sealed class GoalEditViewModel : EditViewModelBase
 
     // При изменении привязку менять нельзя: показывается только подпись.
     public bool IsBindingEditable => !IsEditing;
-
     public bool ShowAccountPicker => IsBindingEditable && _bindToAccount;
-
     public bool ShowPortfolioPicker => IsBindingEditable && !_bindToAccount;
-
     public bool ShowNoAccountsHint => ShowAccountPicker && AccountOptions.Count == 0;
-
     public bool ShowNoPortfoliosHint => ShowPortfolioPicker && PortfolioOptions.Count == 0;
 
     /// <summary>«Привязка: счёт «Накопительный»» (режим изменения).</summary>
@@ -130,7 +130,9 @@ public sealed class GoalEditViewModel : EditViewModelBase
         get => _bindingCaption;
         private set => SetProperty(ref _bindingCaption, value);
     }
+    #endregion
 
+    #region Methods
     /// <summary>Заполняет форму существующей целью (режим изменения).</summary>
     public void Load(GoalProgressDto goal)
     {
@@ -199,5 +201,6 @@ public sealed class GoalEditViewModel : EditViewModelBase
         var accounts = await _accounts.GetBalancesAsync(includeArchived: false);
         AccountOptions = accounts.Where(a => a.Type != AccountType.Debit).ToList();
         PortfolioOptions = await _portfolios.GetSummariesAsync(includeArchived: false);
-    }
+    } 
+    #endregion
 }

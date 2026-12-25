@@ -8,18 +8,19 @@ namespace FinTrack.Wpf.ViewModels;
 
 public sealed class CategoryEditViewModel : EditViewModelBase
 {
+    #region Fields
     /// <summary>Цвета категорий по умолчанию (docs/design.md).</summary>
     private static readonly string[] ColorPresets = ["#2F5FD0", "#0F8B8D", "#B87400", "#7A4FD3", "#C2417A", "#3F9B4F", "#64748B"];
-
     private readonly ICategoryService _categories;
-
     private CategoryDto? _editing;
     private CategoryDto? _parent;
     private string _name = string.Empty;
     private CategoryKind _kind = CategoryKind.Expense;
     private string _selectedColor = ColorPresets[0];
     private IReadOnlyList<ColorOption> _colorOptions;
+    #endregion
 
+    #region Constructor
     public CategoryEditViewModel(ICategoryService categories)
     {
         _categories = categories;
@@ -33,23 +34,21 @@ public sealed class CategoryEditViewModel : EditViewModelBase
 
         SelectColor(ColorPresets[0]);
     }
+    #endregion
 
-    public override string Title => _editing is not null
-        ? "Изменение категории"
-        : _parent is not null ? "Новая подкатегория" : "Новая категория";
+    #region Commands
+    public IRelayCommand<ColorOption> SelectColorCommand { get; } 
+    #endregion
 
+    #region Properties
+    public override string Title => _editing is not null ? "Изменение категории" : _parent is not null ? "Новая подкатегория" : "Новая категория";
     /// <summary>Название родителя при создании подкатегории (для подсказки в форме).</summary>
     public string? ParentName => _parent?.Name;
-
     public bool IsSubcategory => _parent is not null || _editing?.ParentId is not null;
-
     /// <summary>Вид выбирается только у новой категории верхнего уровня.</summary>
     public bool CanChooseKind => _editing is null && _parent is null;
-
     /// <summary>Цвет выбирается только у верхнего уровня; подкатегория наследует цвет родителя.</summary>
     public bool CanChooseColor => !IsSubcategory;
-
-    public IRelayCommand<ColorOption> SelectColorCommand { get; }
 
     [Required(ErrorMessage = "Введите название категории.")]
     [MaxLength(100, ErrorMessage = "Название не длиннее 100 символов.")]
@@ -104,7 +103,9 @@ public sealed class CategoryEditViewModel : EditViewModelBase
         get => _colorOptions;
         private set => SetProperty(ref _colorOptions, value);
     }
+    #endregion
 
+    #region Methods
     /// <summary>Режим «новая подкатегория»: вид и цвет берутся у родителя.</summary>
     public void StartSubcategory(CategoryDto parent)
     {
@@ -153,5 +154,6 @@ public sealed class CategoryEditViewModel : EditViewModelBase
         OnPropertyChanged(nameof(IsSubcategory));
         OnPropertyChanged(nameof(CanChooseKind));
         OnPropertyChanged(nameof(CanChooseColor));
-    }
+    } 
+    #endregion
 }

@@ -8,14 +8,15 @@ namespace FinTrack.Wpf.ViewModels.Dashboard;
 /// <summary>Виджет «Счета»: пять самых крупных активных счетов и общая сумма.</summary>
 public sealed class AccountsWidgetViewModel : ReloadableViewModel
 {
+    #region Fields
     private const int MaxItems = 5;
-
     private readonly IAccountService _accounts;
-
     private IReadOnlyList<AccountBalanceDto> _items = [];
     private decimal _total;
     private int _hiddenCount;
+    #endregion
 
+    #region Constructor
     public AccountsWidgetViewModel(IAccountService accounts, IMessenger messenger)
     {
         _accounts = accounts;
@@ -26,7 +27,9 @@ public sealed class AccountsWidgetViewModel : ReloadableViewModel
 
         LoadCommand.Execute(null);
     }
+    #endregion
 
+    #region Properties
     /// <summary>До пяти счетов по убыванию остатка.</summary>
     public IReadOnlyList<AccountBalanceDto> Items
     {
@@ -59,7 +62,9 @@ public sealed class AccountsWidgetViewModel : ReloadableViewModel
     }
 
     public bool HasHidden => HiddenCount > 0;
+    #endregion
 
+    #region Methods
     protected override async Task<Action> LoadCoreAsync()
     {
         var accounts = await _accounts.GetBalancesAsync(includeArchived: false);
@@ -75,5 +80,6 @@ public sealed class AccountsWidgetViewModel : ReloadableViewModel
             Total = ordered.Sum(a => a.Balance);
             HiddenCount = Math.Max(0, ordered.Count - MaxItems);
         };
-    }
+    } 
+    #endregion
 }

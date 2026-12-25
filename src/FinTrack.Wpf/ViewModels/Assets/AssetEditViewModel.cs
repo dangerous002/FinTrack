@@ -13,8 +13,9 @@ public sealed record AssetGroupOption(string Caption, AssetGroup Value);
 /// <summary>Создание и изменение имущества. Статус меняется на экране списка, а продажа вынесена в отдельную форму.</summary>
 public sealed class AssetEditViewModel : EditViewModelBase
 {
+    #region Fields
     private static readonly IReadOnlyList<AssetGroupOption> Options =
-        [.. Enum.GetValues<AssetGroup>().Select(g => new AssetGroupOption(AssetTexts.Group(g), g))];
+    [.. Enum.GetValues<AssetGroup>().Select(g => new AssetGroupOption(AssetTexts.Group(g), g))];
 
     private readonly IAssetService _assets;
 
@@ -24,11 +25,16 @@ public sealed class AssetEditViewModel : EditViewModelBase
     private string _purchaseText = string.Empty;
     private string _extraCostsText = string.Empty;
 
+    #endregion
+
+    #region Constructor
     public AssetEditViewModel(IAssetService assets)
     {
         _assets = assets;
     }
+    #endregion
 
+    #region Properties
     public override string Title => IsEditing ? "Изменение имущества" : "Новое имущество";
 
     public bool IsEditing => _editingId is not null;
@@ -62,7 +68,9 @@ public sealed class AssetEditViewModel : EditViewModelBase
         get => _extraCostsText;
         set => SetProperty(ref _extraCostsText, value);
     }
+    #endregion
 
+    #region Methods
     /// <summary>Заполняет форму существующим имуществом (режим изменения).</summary>
     public void Load(AssetDto asset)
     {
@@ -90,5 +98,6 @@ public sealed class AssetEditViewModel : EditViewModelBase
             await _assets.UpdateAsync(new UpdateAssetRequest(id, Name, Group, purchase, extra));
         else
             await _assets.CreateAsync(new CreateAssetRequest(Name, Group, purchase, extra));
-    }
+    } 
+    #endregion
 }

@@ -8,15 +8,17 @@ namespace FinTrack.Wpf.ViewModels.Dashboard;
 /// <summary>Виджет «Инвестиции»: стоимость портфелей и прибыль (убыток) по неархивным портфелям.</summary>
 public sealed class InvestmentsWidgetViewModel : ReloadableViewModel
 {
+    #region Fields
     private readonly IPortfolioService _portfolios;
-
     private string _valueText = string.Empty;
     private string _investedText = string.Empty;
     private string _profitText = string.Empty;
     private bool _isProfit;
     private bool _isLoss;
     private bool _hasData;
+    #endregion
 
+    #region Constructor
     public InvestmentsWidgetViewModel(IPortfolioService portfolios, IMessenger messenger)
     {
         _portfolios = portfolios;
@@ -26,7 +28,9 @@ public sealed class InvestmentsWidgetViewModel : ReloadableViewModel
 
         LoadCommand.Execute(null);
     }
+    #endregion
 
+    #region Properties
     public string ValueText
     {
         get => _valueText;
@@ -71,7 +75,9 @@ public sealed class InvestmentsWidgetViewModel : ReloadableViewModel
     }
 
     public bool HasNoData => !HasData;
+    #endregion
 
+    #region Methods
     protected override async Task<Action> LoadCoreAsync()
     {
         var summaries = await _portfolios.GetSummariesAsync(includeArchived: false);
@@ -90,5 +96,6 @@ public sealed class InvestmentsWidgetViewModel : ReloadableViewModel
             IsLoss = profit < 0m;
             HasData = invested > 0m || value > 0m;
         };
-    }
+    } 
+    #endregion
 }

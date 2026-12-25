@@ -8,6 +8,7 @@ namespace FinTrack.Wpf.ViewModels;
 
 public sealed class AccountEditViewModel(IAccountService accounts) : EditViewModelBase
 {
+    #region Fields
     private static readonly CultureInfo Russian = CultureInfo.GetCultureInfo("ru-RU");
 
     private int? _editingId;
@@ -23,7 +24,9 @@ public sealed class AccountEditViewModel(IAccountService accounts) : EditViewMod
 
     /// <summary>Тип выбирается только при создании: у существующего счёта он не меняется.</summary>
     public bool IsTypeEditable => !IsEditing;
+    #endregion
 
+    #region Properties
     [Required(ErrorMessage = "Введите название счёта.")]
     [MaxLength(100, ErrorMessage = "Название не длиннее 100 символов.")]
     public string Name
@@ -38,9 +41,7 @@ public sealed class AccountEditViewModel(IAccountService accounts) : EditViewMod
         set
         {
             if (!SetProperty(ref _type, value))
-            {
                 return;
-            }
 
             OnPropertyChanged(nameof(IsDebit));
             OnPropertyChanged(nameof(IsSavings));
@@ -62,9 +63,7 @@ public sealed class AccountEditViewModel(IAccountService accounts) : EditViewMod
         set
         {
             if (value)
-            {
                 Type = AccountType.Debit;
-            }
         }
     }
 
@@ -74,9 +73,7 @@ public sealed class AccountEditViewModel(IAccountService accounts) : EditViewMod
         set
         {
             if (value)
-            {
                 Type = AccountType.Savings;
-            }
         }
     }
 
@@ -86,9 +83,7 @@ public sealed class AccountEditViewModel(IAccountService accounts) : EditViewMod
         set
         {
             if (value)
-            {
                 Type = AccountType.Deposit;
-            }
         }
     }
 
@@ -113,7 +108,9 @@ public sealed class AccountEditViewModel(IAccountService accounts) : EditViewMod
         get => _termMonthsText;
         set => SetProperty(ref _termMonthsText, value, true);
     }
+    #endregion
 
+    #region Methods
     /// <summary>Заполняет форму данными существующего счёта (режим изменения).</summary>
     public void Load(AccountBalanceDto account)
     {
@@ -133,24 +130,17 @@ public sealed class AccountEditViewModel(IAccountService accounts) : EditViewMod
     protected override async Task SaveAsync()
     {
         var initialBalance = ParseDecimal(InitialBalanceText);
-        decimal? rate = IsDeposit && !string.IsNullOrWhiteSpace(InterestRateText)
-            ? ParseDecimal(InterestRateText)
-            : null;
-        int? term = IsDeposit && !string.IsNullOrWhiteSpace(TermMonthsText)
-            ? int.Parse(TermMonthsText, CultureInfo.InvariantCulture)
-            : null;
+        decimal? rate = IsDeposit && !string.IsNullOrWhiteSpace(InterestRateText) ? ParseDecimal(InterestRateText) : null;
+        int? term = IsDeposit && !string.IsNullOrWhiteSpace(TermMonthsText) ? int.Parse(TermMonthsText, CultureInfo.InvariantCulture) : null;
 
         if (_editingId is { } id)
-        {
             await accounts.UpdateAsync(new UpdateAccountRequest(id, Name, initialBalance, rate, term));
-        }
         else
-        {
             await accounts.CreateAsync(new CreateAccountRequest(Name, Type, initialBalance, rate, term));
-        }
     }
 
     // Запятая и точка принимаются одинаково; формат уже проверен регулярным выражением.
     private static decimal ParseDecimal(string text)
-        => decimal.Parse(text.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture);
+        => decimal.Parse(text.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture); 
+    #endregion
 }
