@@ -1,7 +1,4 @@
-﻿using CommunityToolkit.Mvvm.Messaging;
-using FinTrack.Application.Demo;
-using FinTrack.Application.Services;
-using FinTrack.UnitTests.Fakes;
+﻿using FinTrack.UnitTests.Fakes;
 using FinTrack.Wpf.ViewModels;
 
 namespace FinTrack.UnitTests.ViewModels;
@@ -11,7 +8,7 @@ public class MainViewModelTests
     [Fact]
     public void Constructor_OpensDashboardAndSelectsFirstItem()
     {
-        var viewModel = new MainViewModel(new FakeNavigationService(), CreateDemo());
+        var viewModel = new MainViewModel(new FakeNavigationService());
 
         Assert.IsType<DashboardViewModel>(viewModel.CurrentPage);
         Assert.True(viewModel.Items[0].IsSelected);
@@ -22,7 +19,7 @@ public class MainViewModelTests
     [Fact]
     public void NavigateCommand_SelectsOnlyChosenItem()
     {
-        var viewModel = new MainViewModel(new FakeNavigationService(), CreateDemo());
+        var viewModel = new MainViewModel(new FakeNavigationService());
         var accounts = viewModel.Items[1];
 
         viewModel.NavigateCommand.Execute(accounts);
@@ -35,7 +32,7 @@ public class MainViewModelTests
     [Fact]
     public void NavigateCommand_Settings_DeselectsMainItems()
     {
-        var viewModel = new MainViewModel(new FakeNavigationService(), CreateDemo());
+        var viewModel = new MainViewModel(new FakeNavigationService());
 
         viewModel.NavigateCommand.Execute(viewModel.SettingsItem);
 
@@ -47,25 +44,12 @@ public class MainViewModelTests
     [Fact]
     public void NavigateCommand_RaisesCurrentPageChanged()
     {
-        var viewModel = new MainViewModel(new FakeNavigationService(), CreateDemo());
+        var viewModel = new MainViewModel(new FakeNavigationService());
         var changed = new List<string?>();
         viewModel.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
         viewModel.NavigateCommand.Execute(viewModel.Items[2]);
 
         Assert.Contains(nameof(MainViewModel.CurrentPage), changed);
-    }
-
-    private static DemoDataViewModel CreateDemo()
-    {
-        var factory = new FakeUnitOfWorkFactory();
-        var messenger = new StrongReferenceMessenger();
-        var seeder = new DemoDataSeeder(
-            new AccountService(factory, messenger),
-            new CategoryService(factory, messenger),
-            new TransactionService(factory, messenger),
-            new PortfolioService(factory, messenger),
-            new DealService(factory, messenger));
-        return new DemoDataViewModel(seeder, new FixedClock());
     }
 }

@@ -31,8 +31,6 @@ public static class PresentationServiceExtensions
         services.AddTransient<AccountsWidgetViewModel>();
         services.AddTransient<RecentTransactionsWidgetViewModel>();
 
-        services.AddTransient<DemoDataViewModel>();
-
         services.AddTransient<AccountEditViewModel>();
         services.AddTransient<CategoryEditViewModel>();
         services.AddTransient<TransactionEditViewModel>();
