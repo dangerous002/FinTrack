@@ -213,14 +213,18 @@
                                                                             Content="&#xE70F;"
                                                                             Style="{StaticResource IconButtonStyle}"/>
                                                                 </StackPanel>
-                                                                <StackPanel Margin="0,2,0,0" Orientation="Horizontal">
-                                                                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{Binding TypeName}"/>
-                                                                    <TextBlock Style="{StaticResource CaptionStyle}" Text=" · архивная">
-                                                                        <TextBlock.Visibility>
-                                                                            <Binding Path="IsArchived" Converter="{StaticResource BooleanToVisibilityConverter}"/>
-                                                                        </TextBlock.Visibility>
-                                                                    </TextBlock>
-                                                                    <Button Margin="12,0,0,0"
+                                                                <WrapPanel Margin="0,2,0,0">
+                                                                    <!-- Тип и пометка «архивная» держатся вместе -->
+                                                                    <StackPanel Margin="0,0,12,0" Orientation="Horizontal">
+                                                                        <TextBlock Style="{StaticResource CaptionStyle}" Text="{Binding TypeName}"/>
+                                                                        <TextBlock Style="{StaticResource CaptionStyle}" Text=" · архивная">
+                                                                            <TextBlock.Visibility>
+                                                                                <Binding Path="IsArchived" Converter="{StaticResource BooleanToVisibilityConverter}"/>
+                                                                            </TextBlock.Visibility>
+                                                                        </TextBlock>
+                                                                    </StackPanel>
+
+                                                                    <Button Margin="0,0,12,0"
                                                                             Command="{Binding DataContext.ArchivePositionCommand, RelativeSource={RelativeSource AncestorType={x:Type views:InvestmentsView}}}"
                                                                             CommandParameter="{Binding}"
                                                                             Content="Архивировать">
@@ -234,13 +238,13 @@
                                                                             </Style>
                                                                         </Button.Style>
                                                                     </Button>
-                                                                    <Button Margin="12,0,0,0"
+                                                                    <Button Margin="0,0,12,0"
                                                                             Command="{Binding DataContext.DeletePositionCommand, RelativeSource={RelativeSource AncestorType={x:Type views:InvestmentsView}}}"
                                                                             CommandParameter="{Binding}"
                                                                             Content="Удалить"
                                                                             Foreground="{DynamicResource ExpenseBrush}"
                                                                             Style="{StaticResource LinkButtonStyle}"/>
-                                                                </StackPanel>
+                                                                </WrapPanel>
                                                             </StackPanel>
 
                                                             <TextBlock Grid.Column="1" Margin="16,0,0,0"
