@@ -7,9 +7,7 @@ namespace FinTrack.Infrastructure.Repositories;
 
 public class PortfolioRepository : EfRepository<Portfolio>, IPortfolioRepository
 {
-    public PortfolioRepository(FinTrackDbContext context) : base(context)
-    {
-    }
+    public PortfolioRepository(FinTrackDbContext context) : base(context) { }
 
     public async Task<bool> HasHistoryAsync(int portfolioId, CancellationToken cancellationToken = default)
         => await Context.Positions.AnyAsync(p => p.PortfolioId == portfolioId, cancellationToken)

@@ -24,19 +24,12 @@ public static class DefaultCategories
         return result;
     }
 
-    private static void AddGroup(
-        List<Category> result,
-        string name,
-        CategoryKind kind,
-        string color,
-        params string[] children)
+    private static void AddGroup(List<Category> result, string name, CategoryKind kind, string color, params string[] children)
     {
         var parent = new Category { Name = name, Kind = kind, Color = color };
         result.Add(parent);
 
         foreach (var child in children)
-        {
             result.Add(new Category { Name = child, Kind = kind, Color = color, Parent = parent });
-        }
     }
 }

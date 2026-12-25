@@ -8,9 +8,7 @@ namespace FinTrack.Infrastructure.Repositories;
 
 public class TransactionRepository : EfRepository<Transaction>, ITransactionRepository
 {
-    public TransactionRepository(FinTrackDbContext context) : base(context)
-    {
-    }
+    public TransactionRepository(FinTrackDbContext context) : base(context) { }
 
     public async Task<IReadOnlyList<Transaction>> QueryAsync(TransactionFilter filter, CancellationToken cancellationToken = default)
     {
@@ -22,29 +20,19 @@ public class TransactionRepository : EfRepository<Transaction>, ITransactionRepo
             .AsQueryable();
 
         if (filter.From is { } from)
-        {
             query = query.Where(t => t.Date >= from);
-        }
 
         if (filter.To is { } to)
-        {
             query = query.Where(t => t.Date <= to);
-        }
 
         if (filter.AccountId is { } accountId)
-        {
             query = query.Where(t => t.AccountId == accountId || t.TargetAccountId == accountId);
-        }
 
         if (filter.CategoryId is { } categoryId)
-        {
             query = query.Where(t => t.CategoryId == categoryId);
-        }
 
         if (filter.Type is { } type)
-        {
             query = query.Where(t => t.Type == type);
-        }
 
         var items = await query
                     .OrderByDescending(t => t.Date)
@@ -64,9 +52,7 @@ public class TransactionRepository : EfRepository<Transaction>, ITransactionRepo
         return items;
     }
 
-    public async Task<IReadOnlyList<Transaction>> ListByAccountAsync(
-        int accountId,
-        CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Transaction>> ListByAccountAsync(int accountId, CancellationToken cancellationToken = default)
         => await Context.Transactions
                 .AsNoTracking()
                 .Where(t => t.AccountId == accountId || t.TargetAccountId == accountId)

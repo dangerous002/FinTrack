@@ -27,7 +27,6 @@ public sealed class JsonSettingsService : ISettingsService
     }
 
     public string FilePath { get; }
-
     public AppSettings Current { get; private set; }
 
     public void Save(AppSettings settings)
@@ -46,7 +45,6 @@ public sealed class JsonSettingsService : ISettingsService
             Current = normalized;
         }
     }
-
     private AppSettings Load()
     {
         try

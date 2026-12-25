@@ -7,10 +7,7 @@ namespace FinTrack.Infrastructure.Repositories;
 
 public class AccountRepository : EfRepository<Account>, IAccountRepository
 {
-    public AccountRepository(FinTrackDbContext context)
-        : base(context)
-    {
-    }
+    public AccountRepository(FinTrackDbContext context) : base(context) { }
 
     public async Task<bool> HasHistoryAsync(int accountId, CancellationToken cancellationToken = default)
         => await Context.Transactions.AnyAsync(

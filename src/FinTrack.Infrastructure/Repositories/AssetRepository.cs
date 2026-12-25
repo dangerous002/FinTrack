@@ -6,7 +6,5 @@ namespace FinTrack.Infrastructure.Repositories;
 
 public class AssetRepository : EfRepository<Asset>, IAssetRepository
 {
-    public AssetRepository(FinTrackDbContext context) : base(context)
-    {
-    }
+    public AssetRepository(FinTrackDbContext context) : base(context) { }
 }

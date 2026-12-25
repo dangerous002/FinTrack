@@ -22,8 +22,7 @@ public sealed class FileLogger : IAppLogger
         DeleteOldFiles();
     }
 
-    public static string DefaultDirectory => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FinTrack", "logs");
+    public static string DefaultDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FinTrack", "logs");
 
     public void Info(string message) => Write("INFO", message, null);
 
