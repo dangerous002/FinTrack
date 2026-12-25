@@ -28,7 +28,7 @@
         </Border>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="24" MaxWidth="720" HorizontalAlignment="Left">
+            <StackPanel Margin="24" MaxWidth="720" HorizontalAlignment="Center">
 
                 <!-- Оформление -->
                 <Border Margin="0,0,0,16" Style="{StaticResource CardStyle}">
