@@ -209,9 +209,8 @@ public sealed class AssetsViewModel : PageViewModelBase
         if (item is null)
             return;
 
-        var confirmed = await _dialogs.ConfirmAsync(
-            "Удаление имущества",
-            $"Удалить «{item.Name}»? Это действие нельзя отменить.");
+        var confirmed = await _dialogs.ConfirmDeleteAsync("имущества", "имущество", item.Name);
+
         if (!confirmed)
             return;
 

@@ -138,9 +138,8 @@ public sealed class TransactionsViewModel : PageViewModelBase
         if (transaction is null)
             return;
 
-        var confirmed = await _dialogs.ConfirmAsync(
-            "Удаление операции",
-            $"Удалить операцию от {transaction.Date:dd.MM.yyyy} на сумму {transaction.Amount:0.00}? Это действие нельзя отменить.");
+        var amount = transaction.Amount.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("ru-RU"));
+        var confirmed = await _dialogs.ConfirmDeleteAsync("операции", "операцию", $"{transaction.Date:dd.MM.yyyy}, {amount} ₽");
 
         if (!confirmed)
             return;

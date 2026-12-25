@@ -107,9 +107,8 @@ public sealed class GoalsViewModel : PageViewModelBase
         if (goal is null)
             return;
 
-        var confirmed = await _dialogs.ConfirmAsync(
-            "Удаление цели",
-            $"Удалить цель «{goal.Name}»? Деньги на счёте или в портфеле останутся на месте.");
+        var confirmed = await _dialogs.ConfirmDeleteAsync("цели", "цель", goal.Name, "Деньги на счёте или в портфеле останутся на месте.");
+
         if (!confirmed)
             return;
 

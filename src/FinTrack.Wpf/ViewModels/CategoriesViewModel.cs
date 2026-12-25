@@ -107,9 +107,7 @@ public sealed class CategoriesViewModel : PageViewModelBase
         if (category is null)
             return;
 
-        var confirmed = await _dialogs.ConfirmAsync(
-            "Удаление категории",
-            $"Удалить категорию «{category.Name}»? Это действие нельзя отменить.");
+        var confirmed = await _dialogs.ConfirmDeleteAsync("категории", "категорию", category.Name);
 
         if (!confirmed)
             return;
