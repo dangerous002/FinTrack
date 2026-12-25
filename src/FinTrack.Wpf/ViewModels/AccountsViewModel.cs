@@ -101,9 +101,8 @@ public sealed class AccountsViewModel : PageViewModelBase
             return;
         }
 
-        var confirmed = await _dialogs.ConfirmAsync(
-            "Архивация счёта",
-            $"Архивировать счёт «{account.Name}»? История операций сохранится.");
+        var confirmed = await _dialogs.ConfirmArchiveAsync("счёта", "счёт", account.Name, "История операций сохранится.");
+
         if (!confirmed)
         {
             return;
@@ -119,9 +118,8 @@ public sealed class AccountsViewModel : PageViewModelBase
             return;
         }
 
-        var confirmed = await _dialogs.ConfirmAsync(
-            "Удаление счёта",
-            $"Удалить счёт «{account.Name}»? Это действие нельзя отменить.");
+        var confirmed = await _dialogs.ConfirmDeleteAsync("счёта", "счёт", account.Name);
+
         if (!confirmed)
         {
             return;

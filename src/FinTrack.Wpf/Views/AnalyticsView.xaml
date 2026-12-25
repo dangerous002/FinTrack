@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:FinTrack.Wpf.Controls"
-             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF">
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:charts="clr-namespace:FinTrack.Wpf.Charts">
     <UserControl.Resources>
         <!-- «Нет данных»: у каждого блока свой признак наличия данных -->
         <Style x:Key="NoDataBaseStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionStyle}">
@@ -138,7 +139,8 @@
                                             Series="{Binding NetWorthChart.Series}"
                                             XAxes="{Binding NetWorthChart.XAxes}"
                                             YAxes="{Binding NetWorthChart.YAxes}"
-                                            Visibility="{Binding HasNetWorthData, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                            Visibility="{Binding HasNetWorthData, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                            charts:ChartStyling.Themed="True"/>
                         <TextBlock Grid.Row="1"
                                    Style="{StaticResource NetWorthNoDataStyle}"
                                    Text="Нет данных за период"/>
@@ -161,7 +163,8 @@
                                             Series="{Binding IncomeExpenseChart.Series}"
                                             XAxes="{Binding IncomeExpenseChart.XAxes}"
                                             YAxes="{Binding IncomeExpenseChart.YAxes}"
-                                            Visibility="{Binding HasIncomeExpenseData, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                            Visibility="{Binding HasIncomeExpenseData, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                            charts:ChartStyling.Themed="True"/>
                         <TextBlock Grid.Row="1"
                                    Style="{StaticResource IncomeExpenseNoDataStyle}"
                                    Text="Нет данных за период"/>
@@ -191,7 +194,8 @@
                                           Width="180"
                                           Height="180"
                                           VerticalAlignment="Top"
-                                          Series="{Binding ExpenseDonut}"/>
+                                          Series="{Binding ExpenseDonut}"
+                                          charts:ChartStyling.Themed="True"/>
 
                             <ScrollViewer Grid.Column="1"
                                           Margin="16,0,0,0"

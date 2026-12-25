@@ -169,9 +169,10 @@ public sealed class InvestmentsViewModel : PageViewModelBase
         if (portfolio is null)
             return;
 
-        var confirmed = await _dialogs.ConfirmAsync(
-            "Архивация портфеля",
-            $"Архивировать портфель «{portfolio.Name}» вместе с позициями? Остаток во всех позициях должен быть продан.");
+        var confirmed = await _dialogs.ConfirmArchiveAsync(
+                                    "портфеля", "портфель", portfolio.Name,
+                                    "Вместе с ним архивируются позиции; остаток во всех позициях должен быть продан.");
+
         if (!confirmed)
             return;
 
@@ -183,9 +184,8 @@ public sealed class InvestmentsViewModel : PageViewModelBase
         if (portfolio is null)
             return;
 
-        var confirmed = await _dialogs.ConfirmAsync(
-            "Удаление портфеля",
-            $"Удалить портфель «{portfolio.Name}»? Это действие нельзя отменить.");
+        var confirmed = await _dialogs.ConfirmDeleteAsync("портфеля", "портфель", portfolio.Name);
+
         if (!confirmed)
             return;
 
@@ -231,9 +231,8 @@ public sealed class InvestmentsViewModel : PageViewModelBase
         if (position is null)
             return;
 
-        var confirmed = await _dialogs.ConfirmAsync(
-            "Архивация позиции",
-            $"Архивировать позицию «{position.Name}»? История сделок сохранится.");
+        var confirmed = await _dialogs.ConfirmArchiveAsync("позиции", "позицию", position.Name, "История сделок сохранится.");
+
         if (!confirmed)
             return;
 
@@ -245,9 +244,8 @@ public sealed class InvestmentsViewModel : PageViewModelBase
         if (position is null)
             return;
 
-        var confirmed = await _dialogs.ConfirmAsync(
-            "Удаление позиции",
-            $"Удалить позицию «{position.Name}»? Это действие нельзя отменить.");
+        var confirmed = await _dialogs.ConfirmDeleteAsync("позиции", "позицию", position.Name);
+
         if (!confirmed)
             return;
 

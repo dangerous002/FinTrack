@@ -248,12 +248,13 @@
                     </DataGrid>
 
                     <!-- Пустой результат -->
-                    <TextBlock HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Text="Операций по выбранным условиям нет.">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock" BasedOn="{StaticResource BodyStyle}">
-                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                    <controls:EmptyState Title="Операций не найдено"
+                                         Message="Измените условия поиска, сбросьте фильтр или добавьте операцию."
+                                         VerticalAlignment="Center"
+                                         ActionText="+ Операция"
+                                         ActionCommand="{Binding AddCommand}">
+                        <controls:EmptyState.Style>
+                            <Style TargetType="controls:EmptyState">
                                 <Setter Property="Visibility" Value="Collapsed"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding FoundCount}" Value="0">
@@ -261,8 +262,8 @@
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
+                        </controls:EmptyState.Style>
+                    </controls:EmptyState>
                 </Grid>
             </Border>
         </Grid>

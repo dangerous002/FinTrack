@@ -1,7 +1,8 @@
 ﻿<UserControl x:Class="FinTrack.Wpf.Views.AssetsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:views="clr-namespace:FinTrack.Wpf.Views">
+             xmlns:views="clr-namespace:FinTrack.Wpf.Views"
+             xmlns:controls="clr-namespace:FinTrack.Wpf.Controls">
 
     <UserControl.Resources>
         <!-- Статус: «В продаже» акцентом, «Продано» приглушённо -->
@@ -98,10 +99,11 @@
                 </StackPanel>
 
                 <!-- Пусто -->
-                <TextBlock Margin="0,24,0,0"
-                           Style="{StaticResource BodyStyle}"
-                           Text="{Binding EmptyText}"
-                           Visibility="{Binding IsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                <controls:EmptyState Title="Здесь пока пусто"
+                                     Message="{Binding EmptyText}"
+                                     ActionText="+ Имущество"
+                                     ActionCommand="{Binding AddCommand}"
+                                     Visibility="{Binding IsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
                 <!-- Карточки имущества -->
                 <ItemsControl ItemsSource="{Binding Items}">

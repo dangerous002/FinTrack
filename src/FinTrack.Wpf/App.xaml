@@ -9,7 +9,9 @@
                 <ResourceDictionary Source="Resources/Typography.xaml"/>
                 <ResourceDictionary Source="Resources/Converters.xaml"/>
                 <ResourceDictionary Source="Resources/Cards.xaml"/>
+                <ResourceDictionary Source="Resources/Validation.xaml"/>
                 <ResourceDictionary Source="Resources/Controls.xaml"/>
+                <ResourceDictionary Source="Resources/DatePicker.xaml"/>
                 <ResourceDictionary Source="Resources/Widgets.xaml"/>
                 <ResourceDictionary Source="Resources/DataTemplates.xaml"/>
             </ResourceDictionary.MergedDictionaries>

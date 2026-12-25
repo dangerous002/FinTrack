@@ -17,17 +17,23 @@ public sealed class SettingsViewModel : PageViewModelBase
 
     private PeriodKind _defaultPeriodKind;
 
-    public SettingsViewModel(ISettingsService settings, IDialogService dialogs)
+    private readonly IThemeService _themeService;
+    private AppTheme _theme;
+
+    public SettingsViewModel(ISettingsService settings, IDialogService dialogs, IThemeService themeService)
         : base("Настройки")
     {
         _settings = settings;
         _dialogs = dialogs;
+        _themeService = themeService;
         _defaultPeriodKind = settings.Current.DefaultPeriodKind;
+        _theme = settings.Current.Theme;
 
         DataFolder = Path.GetDirectoryName(settings.FilePath) ?? string.Empty;
         LogFolder = Path.Combine(DataFolder, "logs");
 
         SelectPeriodKindCommand = new RelayCommand<PeriodKind>(SelectPeriodKind);
+        SelectThemeCommand = new RelayCommand<AppTheme>(SelectTheme);
     }
 
     public IRelayCommand<PeriodKind> SelectPeriodKindCommand { get; }
@@ -37,6 +43,12 @@ public sealed class SettingsViewModel : PageViewModelBase
     public bool IsQuarter => _defaultPeriodKind == PeriodKind.Quarter;
 
     public bool IsYear => _defaultPeriodKind == PeriodKind.Year;
+
+    public IRelayCommand<AppTheme> SelectThemeCommand { get; }
+
+    public bool IsLightTheme => _theme == AppTheme.Light;
+
+    public bool IsDarkTheme => _theme == AppTheme.Dark;
 
     /// <summary>Папка, где лежат база данных (fintrack.db) и файл настроек.</summary>
     public string DataFolder { get; }
@@ -62,6 +74,35 @@ public sealed class SettingsViewModel : PageViewModelBase
 
         _defaultPeriodKind = kind;
         OnPeriodKindChanged();
+    }
+
+    private void SelectTheme(AppTheme theme)
+    {
+        if (theme == _theme)
+            return;
+
+        try
+        {
+            _settings.Save(_settings.Current with { Theme = theme });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Тема не применяется, пока выбор не сохранён: экран всегда показывает то, что будет после перезапуска.
+            _dialogs.ShowError(SaveFailedMessage);
+            OnThemeChanged();
+            return;
+        }
+
+        _theme = theme;
+        _themeService.Apply(theme);
+        OnThemeChanged();
+    }
+
+    // Уведомление нужно и после неудачи: RadioButton мог сам переключиться визуально.
+    private void OnThemeChanged()
+    {
+        OnPropertyChanged(nameof(IsLightTheme));
+        OnPropertyChanged(nameof(IsDarkTheme));
     }
 
     // Уведомление нужно и после неудачи: RadioButton мог сам переключиться визуально.
